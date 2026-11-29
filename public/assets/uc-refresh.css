@@ -81,3 +81,18 @@ a:focus-visible,button:focus-visible{outline:3px solid #3d8cff;outline-offset:3p
 @media (min-width: 900px) {
   .uc-xc-results-table th:nth-child(4), .uc-xc-results-table td:nth-child(4) { white-space: nowrap; }
 }
+
+/* Meet results: drop the "Official UC Results" label (keep any coach note) */
+.uc-xc-native-results-intro > div:first-child { display: none; }
+.uc-xc-native-results-intro:not(:has(b:not(:empty))) { display: none; }
+
+/* Close bar at the bottom of open meet results (matches the blue "View Meet Results" bar, a little slimmer) */
+.uc-meet-close {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+  margin: 0; padding: 7px 18px; border: 0; border-radius: 0; cursor: pointer;
+  background: #0756d8; color: #fff; font: inherit; font-size: .64rem; font-weight: 900;
+  letter-spacing: .06em; text-transform: uppercase;
+}
+.uc-meet-close span { font-size: 1rem; line-height: 1; }
+.uc-meet-close:hover, .uc-meet-close:focus-visible { background: #0647b5; }
+.uc-xc-native-meet { scroll-margin-top: 90px; }

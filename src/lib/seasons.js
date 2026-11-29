@@ -88,7 +88,7 @@ function xcEvent(e) {
 }
 
 function xcResults(r) {
-  let h = '<div class="uc-xc-native-results-panel"><div class="uc-xc-native-results-intro"><div><span>Official UC Results</span></div>';
+  let h = '<div class="uc-xc-native-results-panel"><div class="uc-xc-native-results-intro"><div></div>';
   if (r.note) h += `<b>${esc(r.note)}</b>`;
   h += '</div><div class="uc-xc-native-team-grid">';
   if (r.boys.length) h += `<div class="uc-xc-native-team"><h5>BOYS</h5>${r.boys.map(xcEvent).join('')}</div>`;
@@ -192,7 +192,7 @@ function trackEvent(e) {
 
 export function trackResults(r) {
   const count = (r.boys.length ? 1 : 0) + (r.girls.length ? 1 : 0);
-  let h = '<div class="uc-xc-native-results-panel uc-spring-native-results-panel"><div class="uc-xc-native-results-intro"><div><span>Official UC Results</span></div>';
+  let h = '<div class="uc-xc-native-results-panel uc-spring-native-results-panel"><div class="uc-xc-native-results-intro"><div></div>';
   if (r.note) h += `<b>${esc(r.note)}</b>`;
   h += `</div><div class="uc-xc-native-team-grid${count === 1 ? ' uc-spring-native-team-grid--single' : ''}">`;
   if (r.boys.length) h += `<div class="uc-xc-native-team"><h5>BOYS</h5>${r.boys.map(trackEvent).join('')}</div>`;
