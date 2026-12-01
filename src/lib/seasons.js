@@ -409,6 +409,12 @@ function nameScore(a, b) {
   return p >= 80 ? 5 : p >= 65 ? 3 : 0;
 }
 
+/** True once any athlete mark, relay team result, or team note has been entered for a meet. */
+function hasMarks(m) {
+  return [...(m.boys || []), ...(m.girls || [])].some((ev) =>
+    trim(ev.teamResult) !== '' || trim(ev.teamNote) !== '' || (ev.athletes || []).some((a) => trim(a.result) !== ''));
+}
+
 /**
  * Season list built from the sheet's visible tabs. cfg: { kind: 'xc'|'track', sheet, scheduleGid, scheduleCol,
  * start, end, year, current, tabs (fallback ids), saved (gid → meet) }.
@@ -471,18 +477,22 @@ export async function renderSeasonByTabs(cfg) {
   entries.sort((a, b) => (a.sortKey < b.sortKey ? -1 : a.sortKey > b.sortKey ? 1 : a.order - b.order));
 
   const xc = cfg.kind === 'xc';
-  let h = `<div class="uc-xc-native-list${xc ? '' : ' uc-spring-native-list'}">`;
+  let h = '<style>.uc-xc-native-status--entries{background:#fff3df;color:#9a5600}</style>';
+  h += `<div class="uc-xc-native-list${xc ? '' : ' uc-spring-native-list'}">`;
   for (const e of entries) {
     const r = e.result;
     h += `<article class="uc-xc-native-meet"><div class="uc-xc-native-meet-main"><div class="uc-xc-native-date">${esc(e.date)}</div><div><h5>${esc(e.meet)}</h5><div class="uc-xc-native-meta">`;
     if (e.location) h += `<span>${esc(e.location)}</span>`;
     if (e.time && e.time.toUpperCase() !== 'N/A') h += `<span>${esc(e.time)}</span>`;
     if (e.transport && e.transport.toUpperCase() !== 'N/A') h += `<span>${esc(e.transport)}</span>`;
-    const idle = cfg.current ? (xc ? 'Scheduled' : 'Upcoming') : 'Season Archive';
-    h += `</div></div><span class="uc-xc-native-status${r ? ' uc-xc-native-status--results' : ''}">${r ? 'Results Posted' : idle}</span></div>`;
+    const idle = cfg.current ? 'Upcoming' : 'Season Archive';
+    // Results Posted = at least one mark entered; Entries Posted = names only; otherwise Upcoming.
+    const state = !r ? 'idle' : hasMarks(r) ? 'results' : 'entries';
+    const badge = state === 'results' ? ['Results Posted', ' uc-xc-native-status--results'] : state === 'entries' ? ['Entries Posted', ' uc-xc-native-status--entries'] : [idle, ''];
+    h += `</div></div><span class="uc-xc-native-status${badge[1]}">${badge[0]}</span></div>`;
     if (r) {
       const body = xc ? xcResults({ note: r.note, boys: r.boys, girls: r.girls }) : trackResults(r);
-      h += `<details class="uc-xc-native-toggle${xc ? '' : ' uc-spring-native-toggle'}"><summary>View Meet Results</summary>${body}</details>`;
+      h += `<details class="uc-xc-native-toggle${xc ? '' : ' uc-spring-native-toggle'}"><summary>${state === 'results' ? 'View Meet Results' : 'View Entries'}</summary>${body}</details>`;
     }
     h += '</article>';
   }
