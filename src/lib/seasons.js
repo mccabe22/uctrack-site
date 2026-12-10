@@ -170,7 +170,10 @@ function ordinal(n) {
 
 function trackEvent(e) {
   const relay = isRelay(e.name);
-  let h = `<section class="uc-xc-native-event uc-spring-native-event${relay ? ' uc-spring-native-event--relay' : ''}"><div class="uc-xc-native-event-head"><div><h6>${esc(e.name)}</h6></div>${relay ? '<span>Relay</span>' : ''}</div>`;
+  // Event time from the sheet (e.g. "6:45 PM" or "7:45 PM • after 60H"); other header text is ignored.
+  const time = /\d{1,2}:\d{2}\s*[ap]\.?m/i.test(trim(e.meta)) ? trim(e.meta) : '';
+  const label = [relay ? 'Relay' : '', time].filter(Boolean).join(' · ');
+  let h = `<section class="uc-xc-native-event uc-spring-native-event${relay ? ' uc-spring-native-event--relay' : ''}"><div class="uc-xc-native-event-head"><div><h6>${esc(e.name)}</h6></div>${label ? `<span>${esc(label)}</span>` : ''}</div>`;
   if (e.athletes.length) {
     const mark = relay ? 'Split / Mark' : 'Result';
     h += `<div class="uc-xc-native-table-wrap"><table class="uc-xc-native-table uc-spring-native-table"><thead><tr><th>Athlete</th><th>${mark}</th><th>Notes / Splits</th></tr></thead><tbody>`;
@@ -384,7 +387,8 @@ async function tabMeet(cfg, gid, tabName) {
   const okNote = (x) => x.length > 3 && !['BOYS', 'GIRLS'].includes(x.toUpperCase()) && !isDate(x) && !includesCI(x, title || '\u0000') && !includesCI(x, location || '\u0000');
   if (rows[2]) { for (let i = 1; i < rows[2].length; i++) { const x = at(rows[2], i); if (x && okNote(x)) { note = x; break; } } }
   for (let r = 0; !note && r <= 3 && r < rows.length; r++) {
-    for (let i = 1; i < (rows[r] || []).length; i++) {
+    // Row 4 is a free-text note line, so its first column counts too (rows 1-3 col A are title/location/date).
+    for (let i = r === 3 ? 0 : 1; i < (rows[r] || []).length; i++) {
       const x = at(rows[r], i);
       if (x.length > 3 && !['BOYS', 'GIRLS'].includes(x.toUpperCase()) && !isDate(x) && !/^\d{1,2}:\d{2}\s*[AP]M$/i.test(x) && !includesCI(x, title || '\u0000') && !includesCI(x, location || '\u0000') && !/^(name|results?|notes)$/i.test(x)) { note = x; break; }
     }
