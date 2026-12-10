@@ -172,8 +172,8 @@ function trackEvent(e) {
   const relay = isRelay(e.name);
   // Event time from the sheet (e.g. "6:45 PM" or "7:45 PM • after 60H"); other header text is ignored.
   const time = /\d{1,2}:\d{2}\s*[ap]\.?m/i.test(trim(e.meta)) ? trim(e.meta) : '';
-  const label = [relay ? 'Relay' : '', time].filter(Boolean).join(' · ');
-  let h = `<section class="uc-xc-native-event uc-spring-native-event${relay ? ' uc-spring-native-event--relay' : ''}"><div class="uc-xc-native-event-head"><div><h6>${esc(e.name)}</h6></div>${label ? `<span>${esc(label)}</span>` : ''}</div>`;
+  // The page CSS hides the relay header pill, so the time gets its own class (shown via the style in renderSeasonByTabs).
+  let h = `<section class="uc-xc-native-event uc-spring-native-event${relay ? ' uc-spring-native-event--relay' : ''}"><div class="uc-xc-native-event-head"><div><h6>${esc(e.name)}</h6></div>${time ? `<span class="uc-event-time">${esc(time)}</span>` : ''}</div>`;
   if (e.athletes.length) {
     const mark = relay ? 'Split / Mark' : 'Result';
     h += `<div class="uc-xc-native-table-wrap"><table class="uc-xc-native-table uc-spring-native-table"><thead><tr><th>Athlete</th><th>${mark}</th><th>Notes / Splits</th></tr></thead><tbody>`;
@@ -481,7 +481,8 @@ export async function renderSeasonByTabs(cfg) {
   entries.sort((a, b) => (a.sortKey < b.sortKey ? -1 : a.sortKey > b.sortKey ? 1 : a.order - b.order));
 
   const xc = cfg.kind === 'xc';
-  let h = '<style>.uc-xc-native-status--entries{background:#fff3df;color:#9a5600}</style>';
+  let h = '<style>.uc-xc-native-status--entries{background:#fff3df;color:#9a5600}'
+    + '.uc-spring-native-event--relay .uc-xc-native-event-head>span.uc-event-time{display:inline;padding:0;border-radius:0;background:none;color:#c8d5e6;font-size:.67rem;font-weight:inherit;letter-spacing:normal;text-transform:none}</style>';
   h += `<div class="uc-xc-native-list${xc ? '' : ' uc-spring-native-list'}">`;
   for (const e of entries) {
     const r = e.result;
