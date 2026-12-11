@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Search – Union Catholic Cross Country | Track + Field" path="/search/"
+      description="Search 20+ years of Union Catholic cross country and track & field results, news and meet information."
+      bodyClass="page wp-custom-logo wp-embed-responsive wp-theme-uc-championship uc-search-page"
+      headInline={['<link rel="stylesheet" href="/pagefind/pagefind-ui.css">']}>
+  <main id="primary" class="site-main inner-page" data-pagefind-ignore="all">
+    <section class="inner-hero inner-hero--compact">
+      <div class="inner-hero__overlay"></div>
+      <div class="site-shell inner-hero__content"><h1>Search</h1></div>
+    </section>
+    <section class="section inner-content-section">
+      <div class="site-shell article-shell">
+        <p class="uc-search-tip">Search athletes, meets and news, including results from past seasons back to 2004.</p>
+        <div id="uc-search"></div>
+        <noscript><p>Search needs JavaScript turned on.</p></noscript>
+      </div>
+    </section>
+  </main>
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    (function () {
+      var ui = new PagefindUI({
+        element: '#uc-search', showImages: false, showSubResults: true, resetStyles: false,
+        highlightParam: 'q', autofocus: true,
+        // Long results pages shouldn't rank below short news stories.
+        ranking: { pageLength: 0.1 },
+        translations: { placeholder: 'Search athletes, meets, news…' },
+      });
+      var q = new URLSearchParams(location.search).get('q');
+      if (q) ui.triggerSearch(q);
+    })();
+  </script>
+</Base>

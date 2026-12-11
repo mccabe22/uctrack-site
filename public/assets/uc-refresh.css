@@ -136,3 +136,17 @@ a:focus-visible,button:focus-visible{outline:3px solid #3d8cff;outline-offset:3p
   html.uc-printing .uc-print-meet .uc-xc-native-table th { padding: 3px 6px; }
   html.uc-printing .uc-print-meet .uc-xc-native-table td { padding: 3px 6px; }
 }
+
+/* Header search button (all screen sizes) */
+.header-search{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(255,255,255,.35);border-radius:50%;color:#fff;transition:.2s}
+.header-search:hover,.header-search:focus-visible{background:#1759bd;border-color:#1759bd}
+.header-search svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+
+/* Search page (Pagefind) */
+.uc-search-page{--pagefind-ui-primary:#0756d8;--pagefind-ui-text:#031222;--pagefind-ui-border:#cbd7e6;--pagefind-ui-tag:#eef4fb;--pagefind-ui-border-radius:12px;--pagefind-ui-font:inherit}
+.uc-search-tip{margin:0 0 16px;color:#5f6f84;font-size:.9rem}
+.uc-search-page .pagefind-ui__result-link{color:#0756d8;font-weight:800}
+.uc-search-page .pagefind-ui__result-excerpt mark,.uc-search-page .pagefind-ui__result-nested mark{background:#ffe58a;color:inherit}
+
+/* Highlighted search matches on results pages */
+mark.uc-hit{background:#ffe58a;color:inherit;padding:0 2px;border-radius:3px}

@@ -3,6 +3,19 @@ import { getCollection } from 'astro:content';
 import legacy from '../data/news-legacy.json';
 import categories from '../data/categories.json';
 import { esc } from './util.js';
+import { existsSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+
+// Use the smaller "-card.webp" copy (made by `npm run images`) for news cards when it exists.
+const PUBLIC = join(process.cwd(), 'public');
+const size = (u) => { try { return statSync(join(PUBLIC, decodeURI(u))).size; } catch { return 0; } };
+function smallerCard(card, fullSrc) {
+  if (!fullSrc || !fullSrc.startsWith('/wp-content/')) return card;
+  const alt = fullSrc.replace(/\.(webp|jpe?g|png)$/i, '-card.webp');
+  if (alt === fullSrc || !existsSync(join(PUBLIC, alt))) return card;
+  const current = size(card.src);
+  return current && size(alt) >= current ? card : { src: alt, w: null, h: null };
+}
 
 const slugFor = (name) => categories.find((c) => c.name === name)?.slug
   || name.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -37,7 +50,7 @@ export async function getPosts() {
         ? { ...old.image, alt: e.data.image_alt ?? old.image.alt, card: old.image.card || { src: old.image.src, w: old.image.w, h: old.image.h } }
         : { src: e.data.image, alt: e.data.image_alt || '', w: null, h: null, srcset: '', card: { src: e.data.image, w: null, h: null } };
     }
-    if (image) image.focus = e.data.image_focus || 'center';
+    if (image) { image.card = smallerCard(image.card, e.data.image); image.focus = e.data.image_focus || 'center'; }
     const classList = old?.classList || ['post', 'type-post', 'status-publish', 'format-standard', image ? 'has-post-thumbnail' : '', 'hentry', ...cats.map((c) => `category-${c.slug}`)].filter(Boolean).join(' ');
     return {
       entry: e, id: old?.id || 0, slug: e.id, title: esc(e.data.title),

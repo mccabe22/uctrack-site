@@ -51,3 +51,65 @@
     }
   }, true);
 })();
+
+/* Arriving from site search: open the season in the link (#season-2019), then open the meets
+   that mention the searched words (?q=...) and highlight them. */
+(function () {
+  var params = new URLSearchParams(location.search);
+  var q = params.getAll('q').join(' ').trim();
+  var m = location.hash.match(/^#season-([\d-]+)$/);
+  if (!q && !m) return;
+  var terms = q.toLowerCase().split(/\s+/).filter(function (t) { return t.length > 1; });
+
+  function markIn(root) {
+    if (!terms.length) return [];
+    var re = new RegExp('(' + terms.map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')', 'gi');
+    var test = new RegExp(re.source, 'i'), hits = [], walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [], n;
+    while ((n = walker.nextNode())) if (test.test(n.nodeValue) && !n.parentNode.closest('summary,script,style,mark')) nodes.push(n);
+    nodes.forEach(function (node) {
+      var frag = document.createDocumentFragment();
+      node.nodeValue.split(re).forEach(function (part, i) {
+        if (i % 2) { var mk = document.createElement('mark'); mk.className = 'uc-hit'; mk.textContent = part; frag.appendChild(mk); hits.push(mk); }
+        else if (part) frag.appendChild(document.createTextNode(part));
+      });
+      node.parentNode.replaceChild(frag, node);
+    });
+    return hits;
+  }
+
+  // A meet matches when its text contains every searched word.
+  function openMatches(root) {
+    var meets = root.querySelectorAll('.uc-xc-native-meet');
+    var scope = [];
+    Array.prototype.forEach.call(meets, function (meet) {
+      var t = meet.textContent.toLowerCase();
+      if (terms.length && terms.every(function (w) { return t.indexOf(w) >= 0; })) {
+        var d = meet.querySelector('details.uc-xc-native-toggle'); if (d) d.open = true;
+        scope.push(meet);
+      }
+    });
+    if (!scope.length) scope = [root];
+    var hits = [];
+    scope.forEach(function (s) { hits = hits.concat(markIn(s)); });
+    var target = hits[0] || root;
+    setTimeout(function () { target.scrollIntoView({ block: 'center' }); }, 50);
+  }
+
+  function run() {
+    var season = m && document.querySelector('details[data-year="' + m[1] + '"], details[data-legacy-year="' + m[1] + '"]');
+    if (!season) {
+      var current = document.querySelector('details.uc-xc-native-season[open]') || document.querySelector('.article__content') || document.body;
+      if (terms.length) openMatches(current);
+      return;
+    }
+    if (!season.open) season.open = true;
+    var tries = 0;
+    (function wait() {
+      // Past seasons load when opened; wait for their results to arrive.
+      var body = season.querySelector('.uc-xc-native-meet, table');
+      if (body || tries++ > 60) { if (terms.length) openMatches(season); else season.scrollIntoView(); return; }
+      setTimeout(wait, 150);
+    })();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();
