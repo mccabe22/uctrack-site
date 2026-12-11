@@ -96,3 +96,43 @@ a:focus-visible,button:focus-visible{outline:3px solid #3d8cff;outline-offset:3p
 .uc-meet-close span { font-size: 1rem; line-height: 1; }
 .uc-meet-close:hover, .uc-meet-close:focus-visible { background: #0647b5; }
 .uc-xc-native-meet { scroll-margin-top: 90px; }
+
+/* Small "Print" button on the GIRLS heading line of open meet results (desktop only) */
+.uc-xc-native-team:has(> .uc-meet-print) { position: relative; }
+.uc-meet-print {
+  position: absolute; top: -5px; right: 0;
+  display: inline-flex; align-items: center; gap: 5px; margin: 0; padding: 4px 10px;
+  border: 1px solid #c9d8ee; border-radius: 999px; cursor: pointer;
+  background: #fff; color: #0756d8; font: inherit; font-size: .6rem; font-weight: 900;
+  letter-spacing: .06em; text-transform: uppercase; line-height: 1.2;
+}
+.uc-meet-print:hover, .uc-meet-print:focus-visible { background: #0756d8; border-color: #0756d8; color: #fff; }
+@media (max-width: 800px) { .uc-meet-print { display: none; } }
+
+/* Printing one meet: hide the rest of the page, keep the desktop two-column layout, pack it tight */
+@media print {
+  @page { size: letter; margin: .35in; }
+  html.uc-printing, html.uc-printing body { background: #fff !important; }
+  html.uc-printing * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html.uc-printing .uc-print-hide,
+  html.uc-printing .uc-meet-print,
+  html.uc-printing .uc-meet-close,
+  html.uc-printing .uc-print-meet .uc-xc-native-toggle > summary,
+  html.uc-printing .uc-print-meet .uc-xc-native-status { display: none !important; }
+  html.uc-printing .uc-print-path {
+    margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important;
+    max-width: none !important; width: auto !important; background: #fff !important; overflow: visible !important;
+  }
+  html.uc-printing .uc-print-path::before, html.uc-printing .uc-print-path::after { display: none !important; }
+  html.uc-printing .uc-print-meet { border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+  html.uc-printing .uc-print-meet .uc-xc-native-meet-main { grid-template-columns: auto minmax(0, 1fr); gap: 16px; padding: 0 0 8px; }
+  html.uc-printing .uc-print-meet .uc-xc-native-date { grid-column: auto; }
+  html.uc-printing .uc-print-meet .uc-xc-native-toggle { border-top: 0; }
+  html.uc-printing .uc-print-meet .uc-xc-native-results-panel { padding: 0; background: #fff; }
+  html.uc-printing .uc-print-meet .uc-xc-native-team-grid:not(.uc-spring-native-team-grid--single) { grid-template-columns: 1fr 1fr; gap: 14px; }
+  html.uc-printing .uc-print-meet .uc-xc-native-team > h5 { margin-bottom: 6px; padding-bottom: 4px; }
+  html.uc-printing .uc-print-meet .uc-xc-native-event { margin-bottom: 8px; break-inside: avoid; page-break-inside: avoid; }
+  html.uc-printing .uc-print-meet .uc-xc-native-event-head { padding: 5px 9px; }
+  html.uc-printing .uc-print-meet .uc-xc-native-table th { padding: 3px 6px; }
+  html.uc-printing .uc-print-meet .uc-xc-native-table td { padding: 3px 6px; }
+}
