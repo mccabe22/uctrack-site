@@ -482,7 +482,10 @@ export async function renderSeasonByTabs(cfg) {
 
   const xc = cfg.kind === 'xc';
   let h = '<style>.uc-xc-native-status--entries{background:#fff3df;color:#9a5600}'
-    + '.uc-spring-native-event--relay .uc-xc-native-event-head>span.uc-event-time{display:inline;padding:0;border-radius:0;background:none;color:#c8d5e6;font-size:.67rem;font-weight:inherit;letter-spacing:normal;text-transform:none}</style>';
+    + '.uc-spring-native-event--relay .uc-xc-native-event-head>span.uc-event-time{display:inline;padding:0;border-radius:0;background:none;color:#c8d5e6;font-size:.67rem;font-weight:inherit;letter-spacing:normal;text-transform:none}'
+    // Phone cards: labels in a fixed left column, values left-aligned beside them (all results tables).
+    + '@media(max-width:560px){.article__content .uc-xc-native-table td{display:grid!important;grid-template-columns:84px minmax(0,1fr);column-gap:10px;justify-content:start;align-items:baseline;text-align:left!important}'
+    + '.article__content .uc-xc-native-table td:before{white-space:nowrap}}</style>';
   // Compact symbol key for track seasons (symbols used in the meet-tab Notes column).
   if (!xc) {
     h += '<style>.uc-symbol-key{margin:0 0 .4rem;font-size:.68rem;line-height:1.3;color:#5b6676}.uc-symbol-key b{color:#1f2a37}</style>'
