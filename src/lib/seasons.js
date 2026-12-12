@@ -503,7 +503,7 @@ export async function renderSeasonByTabs(cfg) {
     h += '<style>.uc-symbol-key{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px;align-items:baseline;margin:0 0 .5rem;padding:7px 10px;border:1px solid #e1e7ef;border-radius:10px;background:#fff;font-size:.64rem;line-height:1.2;color:#5b6676}'
       + '.uc-symbol-key>span{color:#8a96a8;font-size:.56rem;font-weight:900;letter-spacing:.07em;text-transform:uppercase}'
       + '.uc-symbol-key>div{display:flex;flex-wrap:wrap;gap:4px 12px}.uc-symbol-key i{font-style:normal;white-space:nowrap}.uc-symbol-key b{color:#0756d8;font-weight:900;margin-right:3px}</style>'
-      + '<div class="uc-symbol-key"><span>Qualifiers</span><div><i><b>†</b>NB Indoor</i><i><b>† (Prov)</b>Provisional</i><i><b>† Frosh</b>Freshman</i><i><b>§</b>Arcadia</i></div>'
+      + '<div class="uc-symbol-key"><span>Qualifiers</span><div><i><b>†</b>NB Indoor</i><i><b>† (Prov)</b>NB Provisional</i><i><b>† Frosh</b>NB Frosh</i><i><b>§</b>Arcadia</i></div>'
       + '<span>Rankings</span><div><i><b>School #</b>All-Time Top 10</i><i><b>Sr/Jr/Soph/Frosh #</b>Class Top 10</i></div></div>';
   }
   h += `<div class="uc-xc-native-list${xc ? '' : ' uc-spring-native-list'}">`;
