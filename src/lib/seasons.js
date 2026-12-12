@@ -483,6 +483,11 @@ export async function renderSeasonByTabs(cfg) {
   const xc = cfg.kind === 'xc';
   let h = '<style>.uc-xc-native-status--entries{background:#fff3df;color:#9a5600}'
     + '.uc-spring-native-event--relay .uc-xc-native-event-head>span.uc-event-time{display:inline;padding:0;border-radius:0;background:none;color:#c8d5e6;font-size:.67rem;font-weight:inherit;letter-spacing:normal;text-transform:none}</style>';
+  // Compact symbol key for track seasons (symbols used in the meet-tab Notes column).
+  if (!xc) {
+    h += '<style>.uc-symbol-key{margin:0 0 .4rem;font-size:.68rem;line-height:1.3;color:#5b6676}.uc-symbol-key b{color:#1f2a37}</style>'
+      + '<p class="uc-symbol-key"><b>†</b> NB Indoor Qualifier · <b>† (Prov)</b> Provisional · <b>† Frosh</b> Freshman · <b>§</b> Arcadia Qualifier · <b>School #</b> All-Time Top 10 · <b>Sr/Jr/Soph/Frosh #</b> Class Top 10</p>';
+  }
   h += `<div class="uc-xc-native-list${xc ? '' : ' uc-spring-native-list'}">`;
   for (const e of entries) {
     const r = e.result;
