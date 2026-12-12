@@ -486,19 +486,18 @@ export async function renderSeasonByTabs(cfg) {
     // Phone cards: labels in a fixed left column, values left-aligned beside them (all results tables).
     + '@media(max-width:560px){.article__content .uc-xc-native-table td{display:grid!important;grid-template-columns:84px minmax(0,1fr);column-gap:10px;justify-content:start;align-items:baseline;text-align:left!important}'
     + '.article__content .uc-xc-native-table td:before{white-space:nowrap}}'
-    // Meet header cards (all seasons, incl. saved archives): location on its own line, then start time and
-    // departure time on one line. On phones the status badge drops to that same line so the meet name gets full width.
+    // Meet header cards (all seasons, incl. saved archives): date, meet name, location on its own line, then
+    // start time and departure time on one line. No status badge: the bottom bar shows status by color
+    // (blue = View Meet Results, amber = View Entries, gray = Upcoming / No Results).
+    + 'article.uc-xc-native-meet .uc-xc-native-status,article.uc-xc-native-meet>.uc-xc-native-meet-main>div:has(>.uc-xc-native-status){display:none!important}'
+    + 'article.uc-xc-native-meet>.uc-xc-native-meet-main{grid-template-columns:205px minmax(0,1fr)}'
     + 'article.uc-xc-native-meet>.uc-xc-native-meet-main .uc-xc-native-meta{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 14px;align-items:center}'
     + 'article.uc-xc-native-meet>.uc-xc-native-meet-main .uc-xc-native-meta>span:first-child{grid-column:1/-1}'
-    + '@media(max-width:800px){article.uc-xc-native-meet>.uc-xc-native-meet-main{grid-template-columns:auto auto minmax(0,1fr) auto;gap:6px 14px;align-items:center}'
-    + 'article.uc-xc-native-meet>.uc-xc-native-meet-main>div:not(.uc-xc-native-date),article.uc-xc-native-meet>.uc-xc-native-meet-main .uc-xc-native-meta{display:contents}'
-    + 'article.uc-xc-native-meet>.uc-xc-native-meet-main>.uc-xc-native-date{grid-column:1/-1;grid-row:1}'
-    + 'article.uc-xc-native-meet>.uc-xc-native-meet-main h5{grid-column:1/-1;grid-row:2;margin:0}'
-    + 'article.uc-xc-native-meet>.uc-xc-native-meet-main .uc-xc-native-meta>span{color:#657184;font-size:.74rem}'
-    + 'article.uc-xc-native-meet>.uc-xc-native-meet-main .uc-xc-native-meta>span:nth-child(1){grid-column:1/-1;grid-row:3}'
-    + 'article.uc-xc-native-meet>.uc-xc-native-meet-main .uc-xc-native-meta>span:nth-child(2){grid-column:1;grid-row:4}'
-    + 'article.uc-xc-native-meet>.uc-xc-native-meet-main .uc-xc-native-meta>span:nth-child(3){grid-column:2;grid-row:4}'
-    + 'article.uc-xc-native-meet>.uc-xc-native-meet-main .uc-xc-native-status{grid-column:4;grid-row:4;align-self:center;justify-self:end}}article.uc-xc-native-meet .uc-xc-native-status{display:inline-flex;align-items:center;justify-content:center;line-height:1;padding-top:0;padding-bottom:0;margin:0}</style>';
+    + 'article.uc-xc-native-meet .uc-xc-native-toggle--entries>summary{background:#f2b31b;color:#031222}'
+    + 'article.uc-xc-native-meet .uc-meet-bar,article.uc-xc-native-meet:not(:has(details)):not(:has(.uc-meet-bar))::after{display:flex;align-items:center;justify-content:center;padding:11px 18px;border-top:1px solid #e1e7ef;background:#eef1f5;color:#6b7788;font-size:.7rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase}'
+    + 'article.uc-xc-native-meet:not(:has(details)):not(:has(.uc-meet-bar))::after{content:"No Results"}'
+    + '@media(max-width:800px){article.uc-xc-native-meet>.uc-xc-native-meet-main{grid-template-columns:minmax(0,1fr);gap:6px}'
+    + 'article.uc-xc-native-meet>.uc-xc-native-meet-main h5{margin:0}}</style>';
   // Compact symbol key for track seasons (symbols used in the meet-tab Notes column).
   if (!xc) {
     h += '<style>.uc-symbol-key{margin:0 0 .4rem;font-size:.68rem;line-height:1.3;color:#5b6676}.uc-symbol-key b{color:#1f2a37}</style>'
@@ -516,9 +515,10 @@ export async function renderSeasonByTabs(cfg) {
     const state = !r ? 'idle' : hasMarks(r) ? 'results' : 'entries';
     const badge = state === 'results' ? ['Results Posted', ' uc-xc-native-status--results'] : state === 'entries' ? ['Entries Posted', ' uc-xc-native-status--entries'] : [idle, ''];
     h += `</div></div><span class="uc-xc-native-status${badge[1]}">${badge[0]}</span></div>`;
+    if (!r) h += `<div class="uc-meet-bar">${cfg.current ? 'Upcoming' : 'No Results'}</div>`;
     if (r) {
       const body = xc ? xcResults({ note: r.note, boys: r.boys, girls: r.girls }) : trackResults(r);
-      h += `<details class="uc-xc-native-toggle${xc ? '' : ' uc-spring-native-toggle'}"><summary>${state === 'results' ? 'View Meet Results' : 'View Entries'}</summary>${body}</details>`;
+      h += `<details class="uc-xc-native-toggle${xc ? '' : ' uc-spring-native-toggle'}${state === 'entries' ? ' uc-xc-native-toggle--entries' : ''}"><summary>${state === 'results' ? 'View Meet Results' : 'View Entries'}</summary>${body}</details>`;
     }
     h += '</article>';
   }
