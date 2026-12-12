@@ -41,4 +41,4 @@ image_alt: "Union Catholic sophomore Kairah Jones signals No. 1 after winning th
 
 <p>Ortiz, Ayo Ogunnaike, EJ Onyschak and Jason Estime won the boys' 4x200 in 1:35.86, and Blake Waite, Clemons, Ayo Ogunnaike and Lucas Silva were second in the 4x400 in 3:29.61.</p>
 
-<p><a class="button bright" href="/scheduleresults/winter-track-field-scheduleresults/">Full results with splits</a></p>
+<p style="display:flex;flex-wrap:wrap;gap:12px"><a class="button bright" href="/scheduleresults/winter-track-field-scheduleresults/">Full results with splits</a> <a class="button bright" href="https://photos.app.goo.gl/Vt4bg3R3seDrJfYd7" target="_blank" rel="noopener">Meet photos</a></p>
