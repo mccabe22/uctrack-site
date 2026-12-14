@@ -1,0 +1,91 @@
+---
+// Quick Links: one-tap launcher for every uctrack.com site. Standalone (no site header) so it
+// feels like an app on a phone and can be saved to the home screen.
+// To add a site later, add one entry to `links` below.
+const links = [
+  { name: 'Team Website', host: 'www.uctrack.com', url: 'https://www.uctrack.com/', desc: 'News, schedule + results, records', icon: 'home' },
+  { name: 'Team Hub', host: 'teamhub.uctrack.com', url: 'https://teamhub.uctrack.com/', desc: 'Practices, meets and travel schedule', icon: 'calendar' },
+  { name: 'Training Log', host: 'log.uctrack.com', url: 'https://log.uctrack.com/', desc: 'Athlete runs, dashboard and roster', icon: 'log' },
+  { name: 'Pace Lab', host: 'pacelab.uctrack.com', url: 'https://pacelab.uctrack.com/', desc: 'Training paces, splits and HR zones', icon: 'pace' },
+  { name: 'Lactate Test', host: 'lactate.uctrack.com', url: 'https://lactate.uctrack.com/', desc: 'Treadmill lactate test calculator', icon: 'lab' },
+];
+const icons: Record<string, string> = {
+  home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  log: '<path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M9 11h6M9 14.5h6M9 18h3.5"/>',
+  pace: '<circle cx="12" cy="13" r="7.5"/><path d="M12 13l3.5-3M10 2.5h4"/>',
+  lab: '<path d="M9.5 3.5h5M10.5 3.5v6L5 19a1.3 1.3 0 0 0 1.1 1.9h11.8A1.3 1.3 0 0 0 19 19l-5.5-9.5v-6"/><path d="M7.5 15h9"/>',
+};
+const icon = '/wp-content/uploads/2026/07/cropped-ChatGPT-Image-Jul-24-2026-12_05_55-AM-180x180.png';
+---
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>UC Quick Links</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="One-tap access to every Union Catholic XC / Track &amp; Field site.">
+<meta name="theme-color" content="#031222">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="UC Links">
+<link rel="icon" href="/wp-content/uploads/2026/07/cropped-ChatGPT-Image-Jul-24-2026-12_05_55-AM-32x32.png" sizes="32x32">
+<link rel="apple-touch-icon" href={icon}>
+<style>
+  :root{--navy:#031222;--blue:#0756d8;--blue2:#0b43a9;--ink:#111827;--muted:#657184;--line:#dbe2ec;--card:#fff;--bg:#f4f6f9}
+  *{box-sizing:border-box;margin:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;min-height:100dvh}
+  header{background:linear-gradient(160deg,var(--navy) 0%,#062a5c 100%);color:#fff;padding:calc(28px + env(safe-area-inset-top)) 20px 64px;text-align:center}
+  header img{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto 14px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  h1{font-size:1.6rem;font-weight:800;letter-spacing:-.01em}
+  header p{margin-top:6px;color:#b9c7dc;font-size:.95rem}
+  main{max-width:560px;margin:-40px auto 0;padding:0 16px calc(32px + env(safe-area-inset-bottom))}
+  ul{list-style:none;padding:0;display:grid;gap:12px}
+  a.card{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;min-height:76px;text-decoration:none;color:inherit;box-shadow:0 6px 20px rgba(3,18,34,.08);transition:transform .12s ease,box-shadow .12s ease;-webkit-tap-highlight-color:transparent}
+  a.card:active{transform:scale(.98)}
+  a.card:hover{box-shadow:0 10px 28px rgba(3,18,34,.14)}
+  a.card:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .ic{flex:none;width:48px;height:48px;border-radius:12px;background:linear-gradient(145deg,var(--blue),var(--blue2));display:grid;place-items:center}
+  .ic svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .txt{flex:1;min-width:0}
+  .name{font-weight:700;font-size:1.08rem}
+  .desc{color:var(--muted);font-size:.88rem;margin-top:2px}
+  .host{color:var(--blue);font-size:.78rem;margin-top:4px;font-weight:600;overflow-wrap:anywhere}
+  .go{flex:none;width:20px;height:20px;fill:none;stroke:#9aa6b8;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .tip{margin-top:22px;text-align:center;color:var(--muted);font-size:.85rem;line-height:1.45}
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#020b16;--card:#0b1a2e;--line:#1b2d47;--ink:#eef2f8;--muted:#93a1b6}
+    a.card{box-shadow:none}
+    .host{color:#6ea2ff}
+  }
+</style>
+</head>
+<body>
+<header>
+  <img src={icon} alt="" width="64" height="64">
+  <h1>UC Quick Links</h1>
+  <p>Union Catholic XC · Track &amp; Field</p>
+</header>
+<main>
+  <ul>
+    {links.map((l) => (
+      <li>
+        <a class="card" href={l.url}>
+          <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[l.icon]} /></span>
+          <span class="txt">
+            <span class="name">{l.name}</span>
+            <span class="desc" style="display:block">{l.desc}</span>
+            <span class="host" style="display:block">{l.host}</span>
+          </span>
+          <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class="tip">Tip: tap Share → <strong>Add to Home Screen</strong> to keep this on your phone like an app.</p>
+</main>
+</body>
+</html>
