@@ -3,6 +3,17 @@
   "trailingSlash": true,
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "links.uctrack.com"
+        }
+      ],
+      "destination": "https://www.uctrack.com/links/",
+      "permanent": false
+    },
+    {
       "source": "/training/",
       "destination": "/",
       "permanent": true
