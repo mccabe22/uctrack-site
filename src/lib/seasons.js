@@ -183,14 +183,23 @@ function trackEvent(e) {
         const pn = /^\d+$/.test(place) ? ordinal(Number(place)) : place.replace(/\s*place\s*$/i, '');
         notes = notes !== '' ? `${pn} - ${notes}` : pn;
       }
-      h += `<tr><td data-label="Athlete"><strong>${esc(a.name)}</strong></td><td class="${trim(a.result) === '' ? 'is-empty' : ''}" data-label="${mark}"><strong>${esc(a.result)}</strong></td><td class="${notes === '' ? 'is-empty' : ''}" data-label="Notes / Splits">${esc(notes)}</td></tr>`;
+      h += `<tr><td data-label="Athlete"><strong>${esc(a.name)}</strong></td><td class="${trim(a.result) === '' ? 'is-empty' : ''}" data-label="${mark}"><strong>${esc(a.result)}</strong></td><td class="${notes === '' ? 'is-empty' : ''}" data-label="Notes / Splits"><span>${qualNote(notes)}</span></td></tr>`;
     }
     h += '</tbody></table></div>';
   }
   if (relay && (e.teamResult !== '' || e.teamNote !== '')) {
-    h += `<div class="uc-spring-native-team-result"><span>Team Result</span><strong>${esc(e.teamResult)}</strong><em>${esc(e.teamNote)}</em></div>`;
+    h += `<div class="uc-spring-native-team-result"><span>Team Result</span><strong>${esc(e.teamResult)}</strong><em>${qualNote(e.teamNote)}</em></div>`;
   }
   return h + '</section>';
+}
+
+// National-qualifier tokens in the Notes column (NB, NB Prov., NB Frosh, NB Frosh Prov., AR) render in blue.
+const QUAL_TOKENS = new Set(['NB', 'NB Prov.', 'NB Frosh', 'NB Frosh Prov.', 'AR']);
+function qualNote(s) {
+  return String(s ?? '').split(' \u00b7 ').map((part) => {
+    const t = part.trim();
+    return QUAL_TOKENS.has(t) ? part.replace(t, `<span class="uc-qual">${esc(t)}</span>`) : esc(part);
+  }).join(' \u00b7 ');
 }
 
 export function trackResults(r) {
@@ -502,8 +511,8 @@ export async function renderSeasonByTabs(cfg) {
   if (!xc) {
     h += '<style>.uc-symbol-key{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px;align-items:baseline;margin:0 0 .5rem;padding:7px 10px;border:1px solid #e1e7ef;border-radius:10px;background:#fff;font-size:.64rem;line-height:1.2;color:#5b6676}'
       + '.uc-symbol-key>span{color:#8a96a8;font-size:.56rem;font-weight:900;letter-spacing:.07em;text-transform:uppercase}'
-      + '.uc-symbol-key>div{display:flex;flex-wrap:wrap;gap:4px 12px}.uc-symbol-key i{font-style:normal;white-space:nowrap}.uc-symbol-key b{color:#0756d8;font-weight:900;margin-right:3px}</style>'
-      + '<div class="uc-symbol-key"><span>Qualifiers</span><div><i><b>†</b>NB Indoor</i><i><b>† (Prov)</b>NB Provisional</i><i><b>† Frosh</b>NB Frosh</i><i><b>§</b>Arcadia</i></div>'
+      + '.uc-symbol-key>div{display:flex;flex-wrap:wrap;gap:4px 12px}.uc-symbol-key i{font-style:normal;white-space:nowrap}.uc-symbol-key b{color:#1f2a37;font-weight:900;margin-right:3px}.uc-qual{color:#0756d8!important;font-weight:800;white-space:nowrap}</style>'
+      + '<div class="uc-symbol-key"><span>Qualifiers</span><div><i><b class="uc-qual">NB</b>New Balance Indoor</i><i><b class="uc-qual">NB Prov.</b>Provisional</i><i><b class="uc-qual">NB Frosh</b>Freshman</i><i><b class="uc-qual">AR</b>Arcadia</i></div>'
       + '<span>Rankings</span><div><i><b>School #</b>All-Time Top 10</i><i><b>Sr/Jr/Soph/Frosh #</b>Class Top 10</i></div></div>';
   }
   h += `<div class="uc-xc-native-list${xc ? '' : ' uc-spring-native-list'}">`;
