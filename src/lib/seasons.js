@@ -115,8 +115,8 @@ export async function renderXcSeason({ year, sheet, tabs = [], current = true })
     const r = xcMatch(year, m, results);
     h += `<article class="uc-xc-native-meet"><div class="uc-xc-native-meet-main"><div class="uc-xc-native-date">${esc(m.date)}</div><div><h5>${esc(m.meet)}</h5><div class="uc-xc-native-meta">`;
     if (m.location) h += `<span>${esc(m.location)}</span>`;
-    if (m.time) h += `<span>${esc(m.time)}</span>`;
-    if (m.transport) h += `<span>${esc(m.transport)}</span>`;
+    // Transportation is handled separately and not shown; TBD placeholders are hidden.
+    if (m.time && !/^(n\/a|tbd)$/i.test(m.time.trim())) h += `<span>${esc(m.time)}</span>`;
     h += `</div></div><span class="uc-xc-native-status${r ? ' uc-xc-native-status--results' : ''}">${r ? 'Results Posted' : current ? 'Scheduled' : 'Season Archive'}</span></div>`;
     if (r) h += `<details class="uc-xc-native-toggle"><summary>View Meet Results</summary>${xcResults(r)}</details>`;
     h += '</article>';
@@ -297,8 +297,8 @@ export async function renderTrackSeason(cfg) {
     const r = trackMatch(m, results);
     h += `<article class="uc-xc-native-meet"><div class="uc-xc-native-meet-main"><div class="uc-xc-native-date">${esc(m.date)}</div><div><h5>${esc(m.meet)}</h5><div class="uc-xc-native-meta">`;
     if (m.location) h += `<span>${esc(m.location)}</span>`;
-    if (m.time && m.time.toUpperCase() !== 'N/A') h += `<span>${esc(m.time)}</span>`;
-    if (m.transport && m.transport.toUpperCase() !== 'N/A') h += `<span>${esc(m.transport)}</span>`;
+    // Transportation is handled separately and not shown; TBD placeholders are hidden.
+    if (m.time && !/^(n\/a|tbd)$/i.test(m.time.trim())) h += `<span>${esc(m.time)}</span>`;
     h += `</div></div><span class="uc-xc-native-status${r ? ' uc-xc-native-status--results' : ''}">${r ? 'Results Posted' : cfg.current ? 'Upcoming' : 'Season Archive'}</span></div>`;
     if (r) h += `<details class="uc-xc-native-toggle uc-spring-native-toggle"><summary>View Meet Results</summary>${trackResults(r)}</details>`;
     h += '</article>';
@@ -520,8 +520,8 @@ export async function renderSeasonByTabs(cfg) {
     const r = e.result;
     h += `<article class="uc-xc-native-meet"><div class="uc-xc-native-meet-main"><div class="uc-xc-native-date">${esc(e.date)}</div><div><h5>${esc(e.meet)}</h5><div class="uc-xc-native-meta">`;
     if (e.location) h += `<span>${esc(e.location)}</span>`;
-    if (e.time && e.time.toUpperCase() !== 'N/A') h += `<span>${esc(e.time)}</span>`;
-    if (e.transport && e.transport.toUpperCase() !== 'N/A') h += `<span>${esc(e.transport)}</span>`;
+    // Transportation is handled separately and not shown; TBD placeholders are hidden.
+    if (e.time && !/^(n\/a|tbd)$/i.test(e.time.trim())) h += `<span>${esc(e.time)}</span>`;
     const idle = cfg.current ? 'Upcoming' : 'Season Archive';
     // Results Posted = at least one mark entered; Entries Posted = names only; otherwise Upcoming.
     const state = !r ? 'idle' : hasMarks(r) ? 'results' : 'entries';
