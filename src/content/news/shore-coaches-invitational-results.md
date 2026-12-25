@@ -249,7 +249,7 @@ image_alt: ""
 <tr>
 <td class="mark">24:49.00</td>
 <td class="flags">SB</td>
-<td class="athlete"><a href="http://nj.milesplit.com/athletes/7348269">Ryan Sulistyano</a></td>
+<td class="athlete"><a href="http://nj.milesplit.com/athletes/7348269">Ryan Sulistyono</a></td>
 <td class="place">137th</td>
 <td class="results"><a href="http://nj.milesplit.com/meets/324493/results/612685/auto">Boys JV D</a></td>
 </tr>

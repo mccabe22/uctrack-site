@@ -423,7 +423,7 @@ categories:
 <tr>
 <td>&#8211;</td>
 <td>Relay Team A</p>
-<div class="legs">0) Christian Albanese  0) Justin McKinney  0) Makay Johnson  0) Darryl Miller</div>
+<div class="legs">0) Christian Albanese  0) Justin McKinney  0) Makay Johnson  0) Daryl Miller</div>
 </td>
 <td>3:32.5</td>
 </tr>
@@ -496,7 +496,7 @@ categories:
 </tr>
 <tr>
 <td>&#8211;</td>
-<td>Darryl Miller</td>
+<td>Daryl Miller</td>
 <td>52.9</td>
 </tr>
 <tr>

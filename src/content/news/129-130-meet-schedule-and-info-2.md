@@ -12,7 +12,7 @@ categories:
 <span style="text-decoration: underline;">Entries:</span> Boys | Girls<span style="text-decoration: underline;"><br />
 Excused from Class:</span> 1:45pm<br />
 <span style="text-decoration: underline;">Meet Begins:</span> 4:30pm</p>
-<p><strong>Student/Athletes Competing</strong> <u>Boys:</u>Max Berg, Brian Malar, Zach Piazza, Gerard Rokosz, Patrick Sullivan, Justin McKinney, Darryl Miller, Obadare Animashaun, Kwaku Ampadu, Elisha Boamah, Myles Christie, Brandon Leslie, Elijah Abraham, Chinedu Okoro, Sam Perez, Alex Garcia, Shawn Legros, Simi Lowe, Rashid Odoms, Andy Shi, Todd Smith, Callum Howald</p>
+<p><strong>Student/Athletes Competing</strong> <u>Boys:</u>Max Berg, Brian Malar, Zach Piazza, Gerard Rokosz, Patrick Sullivan, Justin McKinney, Daryl Miller, Obadare Animashaun, Kwaku Ampadu, Elisha Boamah, Myles Christie, Brandon Leslie, Elijah Abraham, Chinedu Okoro, Sam Perez, Alex Garcia, Shawn Legros, Simi Lowe, Rashid Odoms, Andy Shi, Todd Smith, Callum Howald</p>
 <div><u>Girls</u></div>
 <div>Mia Boccher, Samantha Granizo, Megan McCabe, Emma Gallahue, Monika Wlodarski, Kathryn Zeigler, Hope Wegryn, Shyla Williams, Asia Starks, Kira Alexander, Alyssa Fernandez, Angelique Williams, Trabrina Adams, Jordan Dodson, Maya Nichols, Brittany Walsh</div>
 <p><strong>&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;&#8212;</strong></p>

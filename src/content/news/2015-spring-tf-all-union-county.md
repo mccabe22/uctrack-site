@@ -34,7 +34,7 @@ BOYS ALL UNION COUNTY TEAM</strong></p>
 <p><span style="text-decoration: underline;">1st Team All-County</span><br />
 400h &#8211; Taylor McLaughlin<br />
 4&#215;400 &#8211; Dawson, Christie, Robinson, McLaughlin<br />
-LJ &#8211; Dalon Ryles<br />
+LJ &#8211; DaLon Ryles<br />
 TJ &#8211; Perry Christie<br />
 Discus &#8211; Sean Brennan<br />
 Javelin &#8211; Brian Sagendorf</p>
@@ -51,7 +51,7 @@ Discus &#8211; Patrice Guillaume</p>
 <p><strong>FIRST TEAM ALL CONFERENCE</strong><br />
 400 Amari Onque Shabazz UC<br />
 800 Amari Onque Shabazz UC<br />
-1600 Caitlyn Glynn UC<br />
+1600 Caitlin Glynn UC<br />
 400IH Alana Herran UC<br />
 100HH Amaya Chadwick UC<br />
 4X400 UC<br />

@@ -24,7 +24,7 @@ image_alt: ""
 
 
 
-<p class="wp-block-paragraph">UC&#8217;s record-breaking lineup on Sunday featured freshman Abbey Robisky, who led off with a 54.9 split, followed by junior Sydney Chadwick (53.3), junior Abriyah Thompson (54.33), and junior Paige Sheppard, who anchored with a sensational 52.45. Sheppard competed across the country just two nights earlier, winning the 800 at the USATF Under-20 Championships at Hayward Field in Oregon before returning to anchor the Vikings’ record-setting relay.</p>
+<p class="wp-block-paragraph">UC&#8217;s record-breaking lineup on Sunday featured freshman Abigail Robisky, who led off with a 54.9 split, followed by junior Sydney Chadwick (53.3), junior Abriyah Thompson (54.33), and junior Paige Sheppard, who anchored with a sensational 52.45. Sheppard competed across the country just two nights earlier, winning the 800 at the USATF Under-20 Championships at Hayward Field in Oregon before returning to anchor the Vikings’ record-setting relay.</p>
 
 
 

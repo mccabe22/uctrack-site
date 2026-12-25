@@ -25,7 +25,7 @@ image_alt: "The Union Catholic girls hold the Nike Cross Nationals championship 
 <li>Paige Sheppard (Sr.) — 59th, 18:06.1</li>
 <li>Sophia Thompson (Sr.) — 62nd, 18:11.0</li>
 <li>Kayla Devine (Sr.) — 69th, 18:16.9</li>
-<li>Abbey Robisky (So.) — 93rd, 18:40.2</li>
+<li>Abigail Robisky (So.) — 93rd, 18:40.2</li>
 <li>Eden Solorzano (So.) — 140th, 19:20.7</li>
 </ul>
 

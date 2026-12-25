@@ -133,7 +133,7 @@ image_alt: ""
 <td></td>
 <td></td>
 <td></td>
-<td data-sheets-value="{&quot;1&quot;:2,&quot;2&quot;:&quot;Aliyah Thomas&quot;}">Aliyah Thomas</td>
+<td data-sheets-value="{&quot;1&quot;:2,&quot;2&quot;:&quot;Aliyah Thomas&quot;}">A'Liyah Thomas</td>
 <td></td>
 <td></td>
 </tr>
