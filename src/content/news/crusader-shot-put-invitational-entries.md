@@ -11,7 +11,7 @@ categories:
 <strong>Arthur L. Johnson High School</strong></p>
 <div><b>GIRLS</b></p>
 <div>FROSH:</div>
-<div>Christina Samuel 25-3 (1st place)</div>
+<div>Christina Samuels 25-3 (1st place)</div>
 <div></div>
 <div>SOPHOMORE:</div>
 <div>Stephanie Eastman 23-9 (3rd place)</div>
