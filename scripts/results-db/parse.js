@@ -60,7 +60,7 @@ function outdoorCode(raw) {
     return null;
   }
   if (/discus/.test(s)) return "DT"; if (/hammer/.test(s)) return "HT"; if (/decathlon/.test(s)) return "DEC"; if (/heptathlon/.test(s)) return "HEP";
-  if (/\b100 dash\b/.test(s)) return "100";
+  if (/\b100 dash\b/.test(s)) return "100"; if (/\b1[01]0 hurdles\b/.test(s)) return s.match(/1[01]0/)[0] + "H";
   const m = s.match(/\b(5000)\s*m?/) || s.match(/\b(5)k\b/); if (m) return "5000";
   return null;
 }
