@@ -29,7 +29,7 @@
       "2010":[["Mike Cahill","Stevens Institute of Technology"],["Kevin Mulligan","Monmouth University"],["Matt O’Donnell","University of Delaware"],["DJ Thornton","University of Notre Dame"]],
       "2009":[["Danny da Costa","Saint Joseph’s University"],["Caryn Grabowski","Kutztown University"],["Shariff Stubbs","Rutgers University–Newark"]],
       "2008":[["Garrett Ellis","Bethune-Cookman University"],["Ryan Kilkenny","Bentley University"],["Obinna Nwafor","University of Connecticut"],["Samantha Peters","Saint Joseph’s University"]],
-      "2007":[["Kaity Eppinger","Wagner College"],["Brian Guterl","Saint Joseph’s University"],["Chris Pegeron","Kean University"],["Jen Seniszyn","Rider University"],["Mike Sprague","University of North Florida"]],
+      "2007":[["Katie Eppinger","Wagner College"],["Brian Guterl","Saint Joseph’s University"],["Chris Pegeron","Kean University"],["Jen Seniszyn","Rider University"],["Mike Sprague","University of North Florida"]],
       "2006":[["Lesley Hendricks","New Jersey Institute of Technology (NJIT)"],["Nick Morrisey","University of Delaware"]]
     };
 
