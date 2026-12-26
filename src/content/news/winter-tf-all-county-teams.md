@@ -263,7 +263,7 @@ image_alt: ""
 </tr>
 <tr>
 <td width="99">Third Team</td>
-<td width="153">Chidumga Nkulume</td>
+<td width="153">Chi Chi Nkulume</td>
 <td width="136">Union</td>
 </tr>
 <tr>
@@ -335,7 +335,7 @@ image_alt: ""
 <td rowspan="4" width="136">Union</td>
 </tr>
 <tr>
-<td width="153">Chidumga Nkulume</td>
+<td width="153">Chi Chi Nkulume</td>
 </tr>
 <tr>
 <td width="153">Azariah Grantham</td>

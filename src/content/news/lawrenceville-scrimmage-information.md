@@ -68,7 +68,7 @@ image_alt: ""
 <td></td>
 </tr>
 <tr>
-<td>Chidumga Nkulume</td>
+<td>Chi Chi Nkulume</td>
 <td></td>
 </tr>
 <tr>
@@ -114,7 +114,7 @@ image_alt: ""
 <td></td>
 </tr>
 <tr>
-<td>Chidumga Nkulume</td>
+<td>Chi Chi Nkulume</td>
 <td></td>
 </tr>
 <tr>
@@ -152,7 +152,7 @@ image_alt: ""
 <th colspan="2">Girls 1600 Meter Run: 5 Entries</th>
 </tr>
 <tr>
-<td>Sarah Abood</td>
+<td>Sadie Abood</td>
 <td></td>
 </tr>
 <tr>

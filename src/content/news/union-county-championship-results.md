@@ -181,7 +181,7 @@ image_alt: ""
 <tr>
 <td class="mark">25:52.00</td>
 <td class="flags">SB</td>
-<td class="athlete"><a href="https://nj.milesplit.com/athletes/6654610">Chidumga Nkulume</a></td>
+<td class="athlete"><a href="https://nj.milesplit.com/athletes/6654610">Chi Chi Nkulume</a></td>
 <td class="place">77th</td>
 <td class="results"><a href="https://nj.milesplit.com/meets/329073/results/618254/auto">JV Girls</a></td>
 </tr>

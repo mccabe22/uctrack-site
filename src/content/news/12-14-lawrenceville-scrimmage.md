@@ -122,7 +122,7 @@ Event 6  Girls 1600 Meter Run
 ============================================================================
   1 Duffy, Kiera                 The Lawrence         5:18.91    5:16.78   1 
   2 Haworth, Allison             The Lawrence         5:21.98    5:32.63   1 
-  3 Abood, Sarah                 Union Cathol         5:35.18    5:43.58   1 
+  3 Abood, Sadie                 Union Cathol         5:35.18    5:43.58   1 
   4 Ross, Maggie                 The Lawrence         5:41.00    6:05.24   1 
   5 Lee, Zoe                     Union Cathol         5:38.08    6:19.60   1 
   6 Thomas, Rebecca              Lenape Regio         5:51.50    6:22.57   1 
@@ -167,7 +167,7 @@ Event 8  Girls 400 Meter Dash
 ============================================================================
     Name                    Year School                  Seed     Finals  H#
 ============================================================================
-  1 Nkulume, Chidumga            Union Cathol           58.00      58.40   1 
+  1 Nkulume, Chi Chi             Union Cathol           58.00      58.40   1 
   2 Ritter, Laila                The Lawrence         1:00.75    1:01.31   1 
   3 Charles, Aniyah              Union Cathol         1:00.00    1:01.38   1 
   4 Ysaac, Zamira                Union Cathol         1:00.97    1:01.71   1 
@@ -251,7 +251,7 @@ Event 12  Girls 200 Meter Dash
 ============================================================================
     Name                    Year School                  Seed     Finals  H#
 ============================================================================
-  1 Nkulume, Chidumga            Union Cathol           25.50      25.96   1 
+  1 Nkulume, Chi Chi             Union Cathol           25.50      25.96   1 
   2 Thompson, Ajanae             Union Cathol           26.50      26.68   1 
   3 Owoh, Frances                Notre Dame H           27.28      26.92   2 
   4 Thomas, A'Liyah              Union Cathol           26.36      26.93   1 
