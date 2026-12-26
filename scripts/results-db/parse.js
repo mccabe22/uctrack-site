@@ -60,6 +60,7 @@ function outdoorCode(raw) {
     return null;
   }
   if (/discus/.test(s)) return "DT"; if (/hammer/.test(s)) return "HT"; if (/decathlon/.test(s)) return "DEC"; if (/heptathlon/.test(s)) return "HEP";
+  if (/\b100 dash\b/.test(s)) return "100";
   const m = s.match(/\b(5000)\s*m?/) || s.match(/\b(5)k\b/); if (m) return "5000";
   return null;
 }
@@ -89,6 +90,7 @@ const FIELD = new Set(["LJ", "TJ", "HJ", "PV", "SP", "WT", "JAV", "LJR", "TJR", 
 export function markValue(text, code, split = false, season = "indoor") {
   let t = clean(text).replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
   if (season === "outdoor") {
+    t = t.replace(/(\d)\s*½/, "$1.5").replace(/(\d)\s*¼/, "$1.25").replace(/(\d)\s*¾/, "$1.75");
     t = t.replace(/\s*\([+-]?\d+(\.\d+)?\)\s*$/, ""); // wind
     if (/^(LJ|TJ)R?3?$/.test(code) && /^\d{1,2}\.\d{2}$/.test(t)) t += "m"; // 6.93 typed for 6.93m
     if (FIELD.has(code) && /^\d{2,3}'?$/.test(t)) t = t.replace("'", "") + "-0"; // 46 typed for 46-0
