@@ -35,7 +35,7 @@ image_alt: "Union Catholic sophomore Kairah Jones signals No. 1 after winning th
 <p>The Union Catholic girls swept all three relays. Syrai Hudson, Kendall Aska, Kelly McCabe and McKenzie Bouhadie won the 4x200 in 1:45.28, a New Balance qualifying time. Roslyn Keel, Hudson Devers, Gabriella Mitchell and Charlotte Donnelly took the 4x800 in 10:15.80, and Anna Block, Naomi Akakpo, Sadie Thompson and Aubrey Devers closed the night by winning the 4x400 in 4:07.10.</p>
 
 <h2>Williams, Johnson lead boys in the field</h2>
-<p>Senior Jalele Williams won the boys' long jump at 22-7¼ to qualify for Arcadia. Junior John Johnson cleared 6-4 for second in the high jump, tying the school junior record and earning an Arcadia qualifier, and junior Stephen Ortiz vaulted a personal-best 11-6 for third.</p>
+<p>Senior Jalele Williams won the boys' long jump at 22-7¼ to qualify for Arcadia. Junior John Johnson cleared 6-4 for second in the high jump, setting the school junior record and earning an Arcadia qualifier, and junior Stephen Ortiz vaulted a personal-best 11-6 for third.</p>
 
 <p>On the track, junior Garsen Naar was second in the 60-meter hurdles in 8.41, a provisional New Balance mark and No. 6 in school history. Junior Tolu Ogunnaike ran 50.01 for second in the 400, also a provisional New Balance qualifier, with Elijah Jones (50.15) and Williams (50.32) right behind in third and fourth. Senior Quintin Clemons placed second in the 800 in 1:56.52 to meet the New Balance standard.</p>
 
