@@ -195,11 +195,11 @@ function rcParseTab(values, genderOf, seasonEnd) {
       if (relay) {
         if (P[1]) { legs.push(P[1]); continue; }
         if (ev === 'R:HAND') {
-          if (P[2] && legs.length >= 2) out.push({ gender: genderOf(legs[0]) || gender, event: ev, eventRaw: evRaw, relay: true, byHand: true, name: legs.join('/'), legs: legs.slice(), markRaw: P[2], mark: 0, markText: P[2], date: date, row: r + 1, notes: P[3] });
+          if (P[2] && legs.length >= 2) out.push({ gender: genderOf(legs[0]) || gender, event: ev, eventRaw: evRaw, relay: true, byHand: true, name: legs.join(' / '), legs: legs.slice(), markRaw: P[2], mark: 0, markText: P[2], date: date, row: r + 1, notes: P[3] });
           continue;
         }
         if (P[2] && rcMark(P[2], false) >= (RELAY_MIN[ev] || 0) && legs.length >= 3) {
-          out.push({ gender: genderOf(legs[0]) || genderOf(legs[1]) || gender, event: ev, eventRaw: evRaw, relay: true, name: legs.slice(0, 4).join('/'), extraLegs: legs.length > 4, legs: legs.slice(), markRaw: P[2], mark: rcMark(P[2], false), markText: rcMarkText(P[2], false), date: date, row: r + 1, notes: P[3] });
+          out.push({ gender: genderOf(legs[0]) || genderOf(legs[1]) || gender, event: ev, eventRaw: evRaw, relay: true, name: legs.slice(0, 4).join(' / '), extraLegs: legs.length > 4, legs: legs.slice(), markRaw: P[2], mark: rcMark(P[2], false), markText: rcMarkText(P[2], false), date: date, row: r + 1, notes: P[3] });
         }
         continue;
       }
