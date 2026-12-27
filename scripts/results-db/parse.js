@@ -54,7 +54,7 @@ function outdoorCode(raw) {
     if (/3x400/.test(s)) return "3x400H";
     if (/shuttle|\bshr\b/.test(s)) return "SHRO";
     if (/swedish/.test(s)) return "SWR";
-    if (/sprint medley|\bsmr\b/.test(s)) return /\b800\b|short/.test(s) ? "SMR8" : "SMR";
+    if (/sprint medley|\bsmr\b/.test(s)) return /\b800m?\b|short/.test(s) ? "SMR8" : "SMR";
     if (/mixed/.test(s)) return /4x400/.test(s) ? "MX4x400" : null;
     const m = s.match(/4x(1500|1600|100)\b/); if (m) return "4x" + m[1];
     return null;
@@ -73,7 +73,7 @@ export function eventCode(raw, season) {
     if (/long jump/.test(s)) return "LJR"; if (/triple jump/.test(s)) return "TJR"; if (/high jump/.test(s)) return "HJR"; if (/pole vault/.test(s)) return "PVR";
     if (/shot/.test(s)) return null; // 2 or 3 person: set from the number of throwers
     if (/distance medley|\bdmr\b/.test(s)) return "DMR";
-    if (/sprint medley|\bsmr\b/.test(s)) return /\b800\b/.test(s) ? "SMR8" : "SMR";
+    if (/sprint medley|\bsmr\b/.test(s)) return /\b800m?\b/.test(s) ? "SMR8" : "SMR";
     const m = s.match(/4x(?:1\s*)?(mile|1600|800|400|200)/);
     return m ? "4x" + (m[1] === "mile" || m[1] === "1600" ? "Mile" : m[1]) : null;
   }
