@@ -28,21 +28,23 @@
     return null;
   }
 
-  // Past seasons come from the results database. If it does not answer, the saved copy in /archive/ is shown.
-  var SEASONS = 'https://fghogpajdvpbrhifbedy.supabase.co/functions/v1/season?s=';
+  // Past seasons and the record books come from the results database. If it does not answer, the saved copy is shown.
+  var API = 'https://fghogpajdvpbrhifbedy.supabase.co/functions/v1/';
   function season(mapped) {
+    var b = mapped.match(/^\/records-data\/([^/]+)\/([^/]+)\.json$/);
+    if (b) return API + 'records?page=' + b[1] + '&tab=' + b[2];
     var m = mapped.match(/^\/archive\/(xc|spring|winter)(?:-legacy)?-(\d{4}(?:-\d{2})?)\.html$/);
-    return m ? { xc: 'xc-', spring: 'outdoor-', winter: 'indoor-' }[m[1]] + m[2] : '';
+    return m ? API + 'season?s=' + { xc: 'xc-', spring: 'outdoor-', winter: 'indoor-' }[m[1]] + m[2] : '';
   }
-  function live(key, saved) {
+  function live(url, saved) {
     var stop = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (stop) stop.abort(); }, 6000);
-    return nativeFetch.call(window, SEASONS + key, stop ? { signal: stop.signal } : {}).then(function (r) {
+    return nativeFetch.call(window, url, stop ? { signal: stop.signal } : {}).then(function (r) {
       if (!r.ok) throw new Error('unavailable');
       return r.text();
     }).then(function (html) {
       clearTimeout(timer);
-      if (html.indexOf('<div class="uc-xc-native-list') !== 0) throw new Error('unexpected');
+      if (html.indexOf('<div class="uc-xc-native-list') !== 0 && html.indexOf('{"html":"<') !== 0) throw new Error('unexpected');
       return new Response(html, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
     }).catch(function () { clearTimeout(timer); return nativeFetch.call(window, saved, { credentials: 'same-origin' }); });
   }

@@ -150,6 +150,21 @@
         });
     }
 
+    // The first tab is built into the page; bring it up to date from the database.
+    (function () {
+      var tab = panel.getAttribute('data-active-tab');
+      if (!tab || !window.UCRL) return;
+      fetch(UCRL.endpoint + '?page=' + encodeURIComponent(page) + '&tab=' + encodeURIComponent(tab), { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data || !data.html || data.html === cache[tab]) return;
+          var box = document.createElement('div'); box.innerHTML = data.html;
+          if (box.innerHTML === cache[tab].trim()) return;
+          cache[tab] = data.html;
+          if (tab === panel.getAttribute('data-active-tab')) { panel.innerHTML = data.html; applyFilter(); }
+        }).catch(function () {});
+    }());
+
     buttons.forEach(function (button) {
       button.addEventListener('click', function () { loadTab(button); });
     });
