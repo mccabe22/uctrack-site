@@ -530,7 +530,7 @@ function rcCheck() {
     if (sh.isSheetHidden() || RC.skipTabs.indexOf(name) >= 0) return;
     var parsed = rcParseTab(sh.getDataRange().getDisplayValues(), genderOf, RC.seasonEnd);
     var fresh = parsed.entries.filter(function (e) {
-      e.key = [ss.getId(), name, e.gender, e.eventRaw, e.name, e.markRaw, rcFmtDate(e.date)].join('|').toLowerCase();
+      e.key = [ss.getId(), name, e.gender, e.eventRaw, e.name.replace(/ \/ /g, '/'), e.markRaw, rcFmtDate(e.date)].join('|').toLowerCase();
       if (seen[e.key]) return false; seen[e.key] = 1;
       e.meet = parsed.title; e.loc = parsed.location;
       var bookName = gm.aliases[rcKeyName(e.name)]; if (bookName && !e.relay) e.name = bookName;
