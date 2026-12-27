@@ -1,18 +1,38 @@
 /**
- * UC Database Backup: every night, saves the whole results database and training log
+ * UC Database: nightly backup, and the records emails.
+ *
+ * Records emails: every 10 minutes, asks the results database if a new mark belongs on a record or
+ * Top 10 list. If so, emails this account a link to approve it. (recordsEmail)
+ *
+ * Backup: every night, saves the whole results database and training log
  * to a private folder ("UC Database Backups") in this account's Google Drive.
  * Keeps 14 nights, plus the first of each month for a year. Emails only if a night fails.
  *
- * Set up once: paste this file and DatabaseBackup.appsscript.json (as appsscript.json), then run install().
+ * Set up once: paste this file and DatabaseBackup.appsscript.json (as appsscript.json), then run installTriggers().
  * It can only see files it made itself, and it holds no passwords or keys.
  */
 var URL_ = 'https://fghogpajdvpbrhifbedy.supabase.co/functions/v1/backup-drive';
 var FOLDER = 'UC Database Backups', KEEP_DAYS = 14, KEEP_MONTHS = 12;
 
-function install() {
+function installTriggers() {
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('nightlyBackup').timeBased().everyDays(1).atHour(2).inTimezone('America/New_York').create();
-  nightlyBackup();
+  ScriptApp.newTrigger('recordsEmail').timeBased().everyMinutes(10).create();
+  console.log(ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); }).join(', ') + ' scheduled');
+}
+
+var CHECKER = 'https://fghogpajdvpbrhifbedy.supabase.co/functions/v1/checker?';
+function recordsEmail() { sendRecords_('mail', ''); }
+/** Sends a sample of whatever is waiting, even in test mode. Marks nothing as sent. */
+function sampleRecordsEmail() { sendRecords_('mail=preview', 'SAMPLE: '); }
+function sendRecords_(query, prefix) {
+  var head = { Authorization: 'Bearer ' + ScriptApp.getIdentityToken() };
+  var r = UrlFetchApp.fetch(CHECKER + query, { headers: head, muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) { console.log('Checker did not answer: ' + r.getResponseCode()); return; }   // tries again in 10 minutes
+  var m = JSON.parse(r.getContentText()); if (!m.send) return;
+  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), prefix + m.subject, m.text, { htmlBody: m.html, name: 'UC Track Records' });
+  if (!prefix) UrlFetchApp.fetch(CHECKER + 'mailed', { method: 'post', contentType: 'application/json', headers: head, payload: JSON.stringify({ ids: m.ids }) });
+  console.log(prefix + m.subject);
 }
 
 function call_(query, opt) {
