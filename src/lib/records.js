@@ -9,10 +9,10 @@ export const RECORD_BOOKS = {
     title: 'Cross Country', eyebrow: 'Fall Record Book',
     sheet: '1mbIoosLcV2dlaS5n439sfQ0JEFtkyNn1L_MQWmXP_qA',
     tabs: {
-      'girls-records': { label: 'Girls Records', gid: '0', mode: 'matrix', maxRows: 31 },
-      'boys-records': { label: 'Boys Records', gid: '2', mode: 'matrix', maxRows: 31 },
-      'girls-team-average': { label: 'Girls Team Average', gid: '6', mode: 'teamavg', maxRows: 87 },
-      'boys-team-average': { label: 'Boys Team Average', gid: '7', mode: 'teamavg', maxRows: 78 },
+      'girls-records': { label: 'Girls Records', gid: '0', mode: 'matrix' },
+      'boys-records': { label: 'Boys Records', gid: '2', mode: 'matrix' },
+      'girls-team-average': { label: 'Girls Team Average', gid: '6', mode: 'teamavg' },
+      'boys-team-average': { label: 'Boys Team Average', gid: '7', mode: 'teamavg' },
     },
   },
   'winter-track-field-boys-school-records': {
@@ -88,10 +88,10 @@ function renderMatrix(rows) {
   let headerIndex = -1;
   rows.forEach((row, i) => {
     const first = trim(at(row, 0)).toUpperCase();
-    if (first === 'EVENT' || first === 'COURSE') headerIndex = i;
+    if (first === 'EVENT' || (first === 'COURSE' && headerIndex < 0)) headerIndex = i;
   });
   if (headerIndex < 0) return renderGeneric(rows);
-  const header = rows[headerIndex];
+  let header = rows[headerIndex];
   let legend = [];
   for (let i = 0; i < headerIndex; i++) {
     rows[i].forEach((raw, j) => {
@@ -144,6 +144,9 @@ function renderMatrix(rows) {
       h += relayGroup(event, records);
       i = j; continue;
     }
+    // cross country: the sheet starts a new block (freshman courses, old courses) with a title and its own header row
+    if (nonempty(perf) === 1 && /\bCOURSES?\b/.test(event)) { h += `<div class="ucrl-relay-section-title">${cell(event)}</div>`; i++; continue; }
+    if (event.toUpperCase() === 'COURSE') { header = perf; i++; continue; }
     if (event === '' || nonempty(perf) < 2) { i++; continue; }
     const athlete = i + 1 < count && trim(at(rows[i + 1], 0)) === '' ? rows[i + 1] : [];
     const year = i + 2 < count && trim(at(rows[i + 2], 0)) === '' ? rows[i + 2] : [];
@@ -201,7 +204,7 @@ function renderTop10(rows, mode) {
     const first = trim(at(row, 0)); const rank = trim(at(row, 1));
     if (n === 1 && first !== '') {
       if (index === 0 && /TOP 10|LISTS|RECORDS/i.test(first)) return;
-      if (started) h += '</tbody></table></div>';
+      if (open) h += '</tbody></table></div>';
       section = first; klass = ''; started = true;
       h += `<div class="ucrl-list-section ucrl-filter-item" data-search="${esc(first.toLowerCase())}"><h3>${cell(first)}</h3>`;
       h += `<table class="ucrl-list-table"><thead><tr><th>Rank</th><th>Date</th><th>${isRelay ? 'Performance' : 'Athlete'}</th><th>${isRelay ? 'Relay Team' : 'Performance'}</th><th>Meet</th><th>Location</th></tr></thead><tbody>`;
@@ -225,30 +228,38 @@ function renderTop10(rows, mode) {
 }
 
 function renderTeamAvg(rows) {
-  let section = ''; let started = false;
+  let section = ''; let started = false; let open = false; let block = -1; let tables = 0;
   let h = '<div class="ucrl-leaderboards">';
   const head = '<table class="ucrl-list-table"><thead><tr><th>Date</th><th>Team Average</th><th>Top Five</th><th>Meet</th></tr></thead><tbody>';
   rows.forEach((row, index) => {
     const n = nonempty(row);
-    if (n === 0) return;
+    if (n === 0) { block = -1; return; }
     const first = trim(at(row, 0)); const date = trim(at(row, 1));
     const isHeading = first !== '' && date === '' && n <= 2 && first === first.toUpperCase() && /[A-Z]/.test(first);
     if (isHeading) {
-      if (started) h += '</tbody></table></div>';
+      if (open) h += '</tbody></table></div>';
       section = first; started = true;
-      h += `<div class="ucrl-list-section ucrl-filter-item" data-search="${esc(first.toLowerCase())}"><h3>${cell(first)}</h3>${head}`;
+      tables = 0; block = -1; open = false;
       return;
     }
-    if (!started && index > 0 && date !== '') {
-      section = trim(at(rows[0], 0) || 'Team Average History'); started = true;
-      h += `<div class="ucrl-list-section ucrl-filter-item" data-search="${esc(section.toLowerCase())}"><h3>${cell(section)}</h3>${head}`;
+    if (!started && index > 0 && date !== '') { section = trim(at(rows[0], 0) || 'Team Average History'); started = true; }
+    if (started && date !== '' && block < 0) {
+      // each block of rows is one course; its name runs down the first column
+      block = index; tables++;
+      const label = [];
+      for (let k = index; k < rows.length && nonempty(rows[k]); k++) if (trim(at(rows[k], 0))) label.push(trim(at(rows[k], 0)));
+      const course = label.join(' ');
+      const title = !/\bCOURSES\b/.test(section) ? (tables > 1 && course ? `${section} — ${course}` : section) : `${course} — ${section}`;
+      if (open) h += '</tbody></table></div>';
+      open = true;
+      h += `<div class="ucrl-list-section ucrl-filter-item" data-search="${esc(title.toLowerCase())}"><h3>${cell(title)}</h3>${head}`;
     }
     if (!started || date === '') return;
     const avg = at(row, 2); const athletes = at(row, 3); const meet = at(row, 4);
     const search = [section, date, avg, athletes, meet].join(' ').toLowerCase();
     h += `<tr class="ucrl-data-row" data-search="${esc(search)}"><td data-label="Date">${cell(date)}</td><td data-label="Team Average" class="ucrl-performance">${cell(avg)}</td><td data-label="Top Five">${cell(athletes)}</td><td data-label="Meet">${cell(meet)}</td></tr>`;
   });
-  if (started) h += '</tbody></table></div>';
+  if (open) h += '</tbody></table></div>';
   return h + '</div>';
 }
 
