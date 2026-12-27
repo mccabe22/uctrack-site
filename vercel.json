@@ -81,11 +81,6 @@
       "permanent": true
     },
     {
-      "source": "/athletes/",
-      "destination": "/alumni/",
-      "permanent": true
-    },
-    {
       "source": "/statistics/school-records/",
       "destination": "/school-records/",
       "permanent": true
