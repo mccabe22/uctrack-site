@@ -169,6 +169,10 @@ function renderMatrix(rows) {
   return h + '</div>';
 }
 
+// Relay teams: one name per leg, each kept whole when the line wraps.
+const relayTeam = (v) => trim(v).split(/\s*\/\s*/).filter(Boolean).map((n, i, all) => `<span class="ucrl-leg">${cell(n)}${i < all.length - 1 ? '<span class="ucrl-leg-sep"> /</span>' : ''}</span>`).join(' ');
+const LIST_COLS = '<colgroup><col class="ucrl-c-rank"><col class="ucrl-c-date"><col class="ucrl-c-who"><col class="ucrl-c-mark"><col class="ucrl-c-meet"><col class="ucrl-c-loc"></colgroup>';
+
 function flatRelayHistory(rows, headerIndex) {
   let title = '';
   for (let i = 0; i < headerIndex; i++) {
@@ -176,14 +180,14 @@ function flatRelayHistory(rows, headerIndex) {
   }
   if (!title) title = 'Relay History';
   let h = `<div class="ucrl-leaderboards"><div class="ucrl-list-section ucrl-filter-item" data-search="${esc(title.toLowerCase())}"><h3>${cell(title)}</h3>`;
-  h += '<table class="ucrl-list-table"><thead><tr><th>Event</th><th>Rank</th><th>Year</th><th>Performance</th><th>Relay Team</th><th>Meet</th><th>Venue</th></tr></thead><tbody>';
+  h += '<table class="ucrl-list-table ucrl-list-table--cards ucrl-list-table--event"><colgroup><col class="ucrl-c-event"><col class="ucrl-c-date"><col class="ucrl-c-who"><col class="ucrl-c-mark"><col class="ucrl-c-meet"><col class="ucrl-c-loc"></colgroup><thead><tr><th>Event</th><th>Date</th><th>Relay Team</th><th>Performance</th><th>Meet</th><th>Location</th></tr></thead><tbody>';
   for (let i = headerIndex + 1; i < rows.length; i++) {
     const row = rows[i];
     if (nonempty(row) === 0) continue;
     const [event, rank, year, mark, athletes, meet, venue] = [0, 1, 2, 3, 4, 5, 6].map((c) => trim(at(row, c)));
     if (event === '' || mark === '') continue;
     const search = [event, rank, year, mark, athletes, meet, venue].join(' ').toLowerCase();
-    h += `<tr class="ucrl-data-row" data-search="${esc(search)}"><td data-label="Event" class="ucrl-relay-event">${cell(event)}</td><td data-label="Rank"><span class="ucrl-rank">${esc(rank)}</span></td><td data-label="Year">${cell(year)}</td><td data-label="Performance" class="ucrl-performance">${cell(mark)}</td><td data-label="Relay Team" class="ucrl-relay-team">${cell(athletes)}</td><td data-label="Meet">${cell(meet)}</td><td data-label="Venue">${cell(venue)}</td></tr>`;
+h += `<tr class="ucrl-data-row" data-search="${esc(search)}"><td data-label="Event" class="ucrl-relay-event">${cell(event)}</td><td data-label="Date" class="ucrl-date">${cell(year)}</td><td data-label="Relay Team" class="ucrl-who">${relayTeam(athletes)}</td><td data-label="Performance" class="ucrl-performance">${cell(mark)}</td><td data-label="Meet">${cell(meet)}</td><td data-label="Location">${cell(venue)}</td></tr>`;
   }
   return h + '</tbody></table></div></div>';
 }
@@ -207,7 +211,7 @@ function renderTop10(rows, mode) {
       if (started) h += '</tbody></table></div>';
       section = first; klass = ''; started = true;
       h += `<div class="ucrl-list-section ucrl-filter-item" data-search="${esc(first.toLowerCase())}"><h3>${cell(first)}</h3>`;
-      h += `<table class="ucrl-list-table"><thead><tr><th>Rank</th><th>Date</th><th>${isRelay ? 'Performance' : 'Athlete'}</th><th>${isRelay ? 'Relay Team' : 'Performance'}</th><th>Meet</th><th>Location</th></tr></thead><tbody>`;
+      h += `<table class="ucrl-list-table ucrl-list-table--cards">${LIST_COLS}<thead><tr><th>Rank</th><th>Date</th><th>${isRelay ? 'Relay Team' : 'Athlete'}</th><th>Performance</th><th>Meet</th><th>Location</th></tr></thead><tbody>`;
       return;
     }
     if (!started || !/^\d+$/.test(rank)) return;
@@ -218,9 +222,8 @@ function renderTop10(rows, mode) {
     if (isRelay) [date, mark, athlete, meet, location] = [2, 3, 4, 5, 6].map((c) => at(row, c));
     else [date, athlete, mark, meet, location] = [2, 3, 4, 5, 6].map((c) => at(row, c));
     const search = [section, klass, rank, date, athlete, mark, meet, location].join(' ').toLowerCase();
-    h += `<tr class="ucrl-data-row" data-search="${esc(search)}"><td data-label="Rank"><span class="ucrl-rank">${esc(rank)}</span></td><td data-label="Date">${cell(date)}</td>`;
-    h += `<td data-label="${isRelay ? 'Performance' : 'Athlete'}">${cell(isRelay ? mark : athlete)}</td>`;
-    h += `<td data-label="${isRelay ? 'Relay Team' : 'Performance'}" class="ucrl-performance${isRelay ? ' ucrl-relay-team' : ''}">${cell(isRelay ? athlete : mark)}</td>`;
+    h += `<tr class="ucrl-data-row" data-search="${esc(search)}"><td data-label="Rank"><span class="ucrl-rank">${esc(rank)}</span></td><td data-label="Date" class="ucrl-date">${cell(date)}</td>`;
+    h += `<td data-label="${isRelay ? 'Relay Team' : 'Athlete'}" class="ucrl-who">${isRelay ? relayTeam(athlete) : cell(athlete)}</td><td data-label="Performance" class="ucrl-performance">${cell(mark)}</td>`;
     h += `<td data-label="Meet">${cell(meet)}</td><td data-label="Location">${cell(location)}</td></tr>`;
   });
   if (started) h += '</tbody></table></div>';
@@ -274,13 +277,13 @@ function renderClassList(rows) {
       if (/TOP 10 CLASS LISTS|VERIFIED CLASS RECORDS/i.test(first)) continue;
       if (open) h += '</tbody></table></div>';
       event = first; klass = '';
-      h += `<div class="ucrl-list-section ucrl-filter-item" data-search="${esc(event.toLowerCase())}"><h3>${esc(event)}</h3><table class="ucrl-list-table"><thead><tr><th>Rank</th><th>Date</th><th>Athlete</th><th>Performance</th><th>Meet</th><th>Location</th></tr></thead><tbody>`;
+      h += `<div class="ucrl-list-section ucrl-filter-item" data-search="${esc(event.toLowerCase())}"><h3>${esc(event)}</h3><table class="ucrl-list-table ucrl-list-table--cards">${LIST_COLS}<thead><tr><th>Rank</th><th>Date</th><th>Athlete</th><th>Performance</th><th>Meet</th><th>Location</th></tr></thead><tbody>`;
       open = true; continue;
     }
     if (!open || !/^\d+$/.test(rank)) continue;
     if (['Senior', 'Junior', 'Sophomore', 'Freshman'].includes(first)) { klass = first; h += `<tr class="ucrl-class-divider"><td colspan="6">${esc(klass)}</td></tr>`; }
     const search = `${event} ${klass} ${rank} ${date} ${athlete} ${perf} ${meet} ${loc}`.trim().toLowerCase();
-    h += `<tr class="ucrl-data-row" data-search="${esc(search)}"><td data-label="Rank"><span class="ucrl-rank">${esc(rank)}</span></td><td data-label="Date">${esc(date)}</td><td data-label="Athlete">${esc(athlete)}</td><td data-label="Performance" class="ucrl-performance">${esc(perf)}</td><td data-label="Meet">${esc(meet)}</td><td data-label="Location">${esc(loc)}</td></tr>`;
+    h += `<tr class="ucrl-data-row" data-search="${esc(search)}"><td data-label="Rank"><span class="ucrl-rank">${esc(rank)}</span></td><td data-label="Date" class="ucrl-date">${esc(date)}</td><td data-label="Athlete" class="ucrl-who">${esc(athlete)}</td><td data-label="Performance" class="ucrl-performance">${esc(perf)}</td><td data-label="Meet">${esc(meet)}</td><td data-label="Location">${esc(loc)}</td></tr>`;
   }
   if (open) h += '</tbody></table></div>';
   return h + '</div>';
