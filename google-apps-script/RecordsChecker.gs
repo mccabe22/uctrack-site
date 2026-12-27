@@ -605,7 +605,7 @@ function rcApplyOne_(ss, book, r) {
     did.push('Relay Top 10 #' + pr.rank);
     var sr = book.school.relays[entry.event];
     if (sr && pr.rank === 1 && rcBetter(entry.mark, rcMark(sr.mark, false), false)) {
-      var legs = entry.name.split('/');
+      var legs = entry.name.split(/\s*\/\s*/);
       book.sheets.school.getRange(sr.row, 2, 4, 1).setValues([[entry.markText], [legs.slice(0, 2).join(', ') + ','], [legs.slice(2).join(', ')], [String(entry.date.getFullYear())]]);
       did.push('SCHOOL RECORD');
     }
