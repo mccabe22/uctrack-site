@@ -10,7 +10,7 @@ The Union Catholic Cross Country + Track & Field website, rebuilt as a fast stat
 | Current season schedules + results (XC 2026, Winter 2026–27) | Google Sheets | Rebuilt automatically after sheet edits (see below) |
 | School record books (all 5) | Google Sheets | Same |
 | Homepage "Up Next / Last Meet" bar | XC schedule sheet | Live in the visitor's browser |
-| Past seasons (2004 → last season) | Saved archive in `public/archive/` | Fixed |
+| Past seasons (2004 → last season) | Results database (Supabase function `season`); saved copies in `public/archive/` show if it is down | As soon as the database changes |
 | Old meet result PDFs | `public/Reports/` (same paths as the old site) | Fixed |
 | News stories (601) and pages | `src/data/` (exported from WordPress) | Edit the JSON, or ask for help |
 
@@ -26,8 +26,8 @@ build log shows a `WARNING` line, so the site never breaks.
 ## Starting a new season
 
 Edit `src/data/seasons.json`: put the new sheet ID in the `xc` or `winter` entry (the
-year/label too). Before switching, save the finished season as an archive file in
-`public/archive/` so it stays on the site. Add the new sheet ID to `SHEETS` in the Apps Script.
+year/label too). Before switching, make the finished season official in the
+database (`results.season_meets`) and add an empty file for it in `public/archive/`. Add the new sheet ID to `SHEETS` in the Apps Script.
 
 ## Developing
 
