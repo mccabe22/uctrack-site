@@ -1,0 +1,55 @@
+---
+// Private page Mike reaches from the records email. The link's code (after #) is checked by the database before anything shows.
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Approve Records – Union Catholic Cross Country | Track + Field" description="Records approval" noindex={true}>
+  <section class="section inner-content-section ap">
+    <div class="site-shell">
+      <h1>Records to approve</h1>
+      <p id="ap-msg" role="status">Loading…</p>
+      <div id="ap-list"></div>
+      <h2 id="ap-done-h" hidden>Decided lately</h2>
+      <div id="ap-done"></div>
+    </div>
+  </section>
+  <style is:global>
+    .ap{padding-top:120px;min-height:70vh}.ap .site-shell{max-width:720px}
+    .ap h1{margin:0 0 .4rem;font-size:1.7rem}.ap h2{margin:2rem 0 .6rem;font-size:1.05rem}
+    .ap-card{border:1px solid #d9e1ec;border-radius:14px;background:#fff;padding:16px;margin:0 0 14px}
+    .ap-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.ap-top b{font-size:1.08rem}.ap-top strong{font-size:1.25rem;white-space:nowrap}
+    .ap-sub{color:#56637a;font-size:.88rem;margin:2px 0 8px}.ap-lists{color:#0756d8;font-weight:800;margin:0 0 6px}
+    .ap-old{font-size:.84rem;color:#56637a;margin:0 0 6px}.ap-warn{background:#fff6e0;border-radius:8px;padding:8px 10px;font-size:.86rem;margin:0 0 8px}
+    .ap-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.ap button{min-height:46px;padding:0 20px;border-radius:10px;border:1px solid #b9c5d6;background:#fff;color:#031222;font:inherit;font-weight:800;cursor:pointer}
+    .ap button.yes{background:#0756d8;border-color:#0756d8;color:#fff;flex:1 1 180px}.ap button:disabled{opacity:.5}.ap select{min-height:46px;border-radius:10px;border:1px solid #b9c5d6;padding:0 10px;font:inherit}
+    .ap-row{border-top:1px solid #e1e7ef;padding:8px 0;font-size:.88rem}
+  </style>
+  <script is:inline>
+  (function () {
+    var API = 'https://fghogpajdvpbrhifbedy.supabase.co/functions/v1/checker', t = location.hash.slice(1);
+    var msg = document.getElementById('ap-msg'), list = document.getElementById('ap-list'), done = document.getElementById('ap-done');
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function call(body) { return fetch(API + '?approve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ t: t }, body || {})) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Try again in a minute.'); return j; }); }); }
+    function show(d) {
+      list.textContent = ''; done.textContent = '';
+      msg.textContent = d.test ? 'Test mode: nothing can be approved yet.' : d.pending.length ? (d.pending.length === 1 ? '1 mark is' : d.pending.length + ' marks are') + ' waiting for you.' : 'Nothing is waiting. You are all caught up.';
+      d.pending.forEach(function (a) {
+        var c = el('div', 'ap-card'), top = el('div', 'ap-top'); top.appendChild(el('b', '', a.who)); top.appendChild(el('strong', '', a.mark)); c.appendChild(top);
+        c.appendChild(el('p', 'ap-sub', [a.event, a.cls, a.meet, a.date].filter(Boolean).join(' · ')));
+        c.appendChild(el('p', 'ap-lists', a.lists));
+        a.old.forEach(function (o) { c.appendChild(el('p', 'ap-old', o)); });
+        a.warn.forEach(function (w) { c.appendChild(el('p', 'ap-warn', w)); });
+        var b = el('div', 'ap-btns'), sel = null;
+        if (a.needsClass) { sel = el('select'); sel.setAttribute('aria-label', 'Class'); [['', 'Class?'], ['Freshman', 'Freshman'], ['Sophomore', 'Sophomore'], ['Junior', 'Junior'], ['Senior', 'Senior']].forEach(function (o) { var x = el('option', '', o[1]); x.value = o[0]; sel.appendChild(x); }); b.appendChild(sel); }
+        function act(action) { b.querySelectorAll('button').forEach(function (x) { x.disabled = true; }); call({ id: a.id, action: action, cls: sel ? sel.value : '' }).then(show).catch(function (e) { b.querySelectorAll('button').forEach(function (x) { x.disabled = false; }); alert(e.message); }); }
+        if (a.canAdd) { var y = el('button', 'yes', 'Approve'); y.onclick = function () { act('approve'); }; b.appendChild(y); }
+        var n = el('button', '', a.canAdd ? 'No' : 'Dismiss'); n.onclick = function () { act('reject'); }; b.appendChild(n);
+        c.appendChild(b); list.appendChild(c);
+      });
+      document.getElementById('ap-done-h').hidden = !d.recent.length;
+      d.recent.forEach(function (r) { done.appendChild(el('div', 'ap-row', r)); });
+    }
+    if (!/^[a-f0-9]{64}$/.test(t)) { msg.textContent = 'Open this page from the link in your records email.'; return; }
+    call().then(show).catch(function (e) { msg.textContent = e.message; });
+  }());
+  </script>
+</Base>
