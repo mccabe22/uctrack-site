@@ -9,10 +9,10 @@ export const RECORD_BOOKS = {
     title: 'Cross Country', eyebrow: 'Fall Record Book',
     sheet: '1mbIoosLcV2dlaS5n439sfQ0JEFtkyNn1L_MQWmXP_qA',
     tabs: {
-      'girls-records': { label: 'Girls Records', gid: '0', mode: 'matrix' },
-      'boys-records': { label: 'Boys Records', gid: '2', mode: 'matrix' },
-      'girls-team-average': { label: 'Girls Team Average', gid: '6', mode: 'teamavg' },
-      'boys-team-average': { label: 'Boys Team Average', gid: '7', mode: 'teamavg' },
+      'girls-records': { label: 'Girls Records', gid: '0', mode: 'matrix', noFrosh: true },
+      'boys-records': { label: 'Boys Records', gid: '2', mode: 'matrix', noFrosh: true },
+      'girls-team-average': { label: 'Girls Team Average', gid: '6', mode: 'teamavg', noFrosh: true },
+      'boys-team-average': { label: 'Boys Team Average', gid: '7', mode: 'teamavg', noFrosh: true },
     },
   },
   'winter-track-field-boys-school-records': {
@@ -240,6 +240,7 @@ function renderTeamAvg(rows) {
       if (open) h += '</tbody></table></div>';
       section = first; started = true;
       tables = 0; block = -1; open = false;
+      if (/\bCOURSES\b/.test(section)) h += `<div class="ucrl-relay-section-title">${cell(section)}</div>`;
       return;
     }
     if (!started && index > 0 && date !== '') { section = trim(at(rows[0], 0) || 'Team Average History'); started = true; }
@@ -249,7 +250,7 @@ function renderTeamAvg(rows) {
       const label = [];
       for (let k = index; k < rows.length && nonempty(rows[k]); k++) if (trim(at(rows[k], 0))) label.push(trim(at(rows[k], 0)));
       const course = label.join(' ');
-      const title = !/\bCOURSES\b/.test(section) ? (tables > 1 && course ? `${section} — ${course}` : section) : `${course} — ${section}`;
+      const title = !/\bCOURSES\b/.test(section) ? (tables > 1 && course ? `${section} — ${course}` : section) : course;
       if (open) h += '</tbody></table></div>';
       open = true;
       h += `<div class="ucrl-list-section ucrl-filter-item" data-search="${esc(title.toLowerCase())}"><h3>${cell(title)}</h3>${head}`;
@@ -299,6 +300,31 @@ function renderGeneric(rows) {
   return h + '</tbody></table></div>';
 }
 
+// Cross country: the freshman courses are hidden in the Sheet and stay off the page (Mike, Dec 2026). The old courses show at the bottom.
+function dropFreshmanCourses(rows, mode) {
+  const a = (r, c) => trim(at(r, c));
+  let skip = false;
+  const kept = rows.filter((r) => {
+    if (/^FRESHMAN COURSE/.test(a(r, 0))) skip = true; else if (/^COURSES NO LONGER/.test(a(r, 0))) skip = false;
+    return !skip;
+  });
+  const out = [];
+  for (let i = 0; i < kept.length;) {
+    if (mode === 'matrix') {
+      const next = [i + 1, i + 2].every((k) => k < kept.length && !a(kept[k], 0)) ? i + 3 : i + 1;
+      const only = a(kept[i], 0).includes('\n') && a(kept[i], 5) && ![1, 2, 3, 4].some((c) => a(kept[i], c));
+      if (!only) out.push(...kept.slice(i, next));
+      i = next;
+    } else {
+      let j = i; while (j < kept.length && nonempty(kept[j])) j++;
+      const block = kept.slice(i, j + 1);
+      if (!block.some((r) => /^frosh$/i.test(a(r, 0)))) out.push(...block);
+      i = j + 1;
+    }
+  }
+  return out;
+}
+
 /** Render one tab. Returns '' when the sheet cannot be read. */
 export async function renderRecordTab(slug, tabKey) {
   const book = RECORD_BOOKS[slug]; const tab = book?.tabs[tabKey];
@@ -306,6 +332,7 @@ export async function renderRecordTab(slug, tabKey) {
   let rows = await csvRows(book.sheet, tab.gid, ['pub', 'gvizPlain']);
   if (!rows.length) return '';
   if (tab.maxRows && rows.length > tab.maxRows) rows = rows.slice(0, tab.maxRows);
+  if (tab.noFrosh) rows = dropFreshmanCourses(rows, tab.mode);
   switch (tab.mode) {
     case 'matrix': return renderMatrix(rows);
     case 'top10': case 'top10class': case 'relay': return renderTop10(rows, tab.mode);
