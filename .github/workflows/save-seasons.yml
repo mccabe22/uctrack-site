@@ -1,0 +1,23 @@
+# Once a week, saves a copy of every past season from the results database into this repository.
+# This is the off-site copy: it survives even if the database is lost.
+name: Save past seasons
+on:
+  schedule:
+    - cron: '40 8 * * 0'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/save-seasons.mjs --force
+      - run: |
+          git add public/archive
+          git diff --cached --quiet && echo "No changes" && exit 0
+          git -c user.name=Claude -c user.email=noreply@anthropic.com commit -m "Saved copy of past seasons"
+          git push
