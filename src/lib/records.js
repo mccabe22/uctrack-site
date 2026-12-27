@@ -204,7 +204,7 @@ function renderTop10(rows, mode) {
     const first = trim(at(row, 0)); const rank = trim(at(row, 1));
     if (n === 1 && first !== '') {
       if (index === 0 && /TOP 10|LISTS|RECORDS/i.test(first)) return;
-      if (open) h += '</tbody></table></div>';
+      if (started) h += '</tbody></table></div>';
       section = first; klass = ''; started = true;
       h += `<div class="ucrl-list-section ucrl-filter-item" data-search="${esc(first.toLowerCase())}"><h3>${cell(first)}</h3>`;
       h += `<table class="ucrl-list-table"><thead><tr><th>Rank</th><th>Date</th><th>${isRelay ? 'Performance' : 'Athlete'}</th><th>${isRelay ? 'Relay Team' : 'Performance'}</th><th>Meet</th><th>Location</th></tr></thead><tbody>`;
