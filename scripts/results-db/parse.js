@@ -116,6 +116,7 @@ export function markValue(text, code, split = false, season = "indoor") {
 const status = (t) => { const m = clean(t).match(/^(DNS|DNF|DQ|FS|NH|NM|ND|SCR|NT|FOUL|F)$|^(DNS|DNF|DQ|NH|SCR)\b/i); if (!m) return null; const x = (m[1] || m[2]).toUpperCase(); return x === "F" ? "FOUL" : x; };
 const fixMark = (v) => { if (/^-+$/.test(v)) return ""; const m = v.match(/^(\d{1,2}):(\d{2}):00$/); return m ? `${m[1]}.${m[2]}` : v; };
 const placeOut = (col, note) => { for (const v of [col, note]) { const m = clean(v).match(/^T?-?(\d{1,3})(?:st|nd|rd|th)\b/i) || (v === col && clean(v).match(/^T?-?(\d{1,3})$/i)); if (m) return Number(m[1]); } return null; };
+const DAYRE = /^(day \d+\b|(sun|mon|tues|wednes|thurs|fri|satur)day\b)/i;
 const WD = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 const placeOf = (col, note) => { if (/^\d+$/.test(col)) return Number(col); const m = clean(note).match(/^(\d{1,3})(?:st|nd|rd|th)\b/i); return m ? Number(m[1]) : null; };
 const roundOf = (n) => /prelim|trial/i.test(n) ? "prelim" : /semi/i.test(n) ? "semi" : /final/i.test(n) ? "final" : null;
@@ -136,13 +137,15 @@ export function parseMeet(rows, { start, end, tab = "", season = "indoor" }) {
       const [a, b, c, d] = [at(r, c0), at(r, c0 + 1), fixMark(at(r, c0 + 2)), at(r, c0 + 3)];
       if (/^(BOYS|GIRLS)$/i.test(a)) { gender = /^B/i.test(a) ? "M" : "F"; ev = null; continue; }
       if (/^-{3,}/.test(a)) continue;
-      if (out) { // "DAY 2 - FRIDAY" or "FRIDAY" with no date: count on from the first day of the meet; one side can stand for both
-        const h = [a, c0 && !a && !b ? at(r, 0) : ""].map((v) => v.match(/^(?:day \d+\s*-\s*)?(sun|mon|tues|wednes|thurs|fri|satur)day\b/i)).find(Boolean);
-        if (h && !b) {
-          const first = /^day 1\b/i.test(a || at(r, 0));
-          const full = first ? date : parseDate(a || at(r, 0), start, end), t = new Date((date || "1970-01-01") + "T00:00:00Z");
-          if (full) day = full; else if (date) { t.setUTCDate(t.getUTCDate() + ((WD.indexOf(h[1].slice(0, 3).toLowerCase()) - t.getUTCDay() + 7) % 7)); day = t.toISOString().slice(0, 10); }
-          ev = null; continue;
+      if (out) { // "DAY 2 - FRIDAY", "DAY 2" or "FRIDAY" with no date: count on from the first day of the meet
+        const own = !c0 || rows.some((q, i) => i > 3 && DAYRE.test(clean(q[c0])));
+        const src = DAYRE.test(a) && !b ? a : !own && DAYRE.test(at(r, 0)) && !at(r, 1) ? at(r, 0) : ""; // boys side heading stands for both
+        if (src) {
+          const n = src.match(/^day (\d+)\b/i), wd = src.match(/^(?:day \d+\s*-\s*)?(sun|mon|tues|wednes|thurs|fri|satur)day\b/i), t = new Date((date || "1970-01-01") + "T00:00:00Z");
+          const full = n && n[1] === "1" ? date : parseDate(src, start, end);
+          if (full) day = full;
+          else if (date) { t.setUTCDate(t.getUTCDate() + (wd ? (WD.indexOf(wd[1].slice(0, 3).toLowerCase()) - t.getUTCDay() + 7) % 7 : Number(n[1]) - 1)); day = t.toISOString().slice(0, 10); }
+          if (src === a || (!a && !b)) { ev = null; continue; }
         }
       }
       if (/^(mon|tues|wednes|thurs|fri|satur|sun)day\b/i.test(a) && !b) { day = parseDate(a, start, end) || day; ev = null; continue; }
