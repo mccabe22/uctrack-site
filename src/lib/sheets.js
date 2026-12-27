@@ -19,7 +19,7 @@ async function fetchText(url, allowHtml = false) {
         if (body.trim() && (allowHtml || !/^\s*<!doctype html|^\s*<html/i.test(body))) return body;
         return '';
       }
-      if (res.status >= 400 && res.status < 500) return '';
+      if (res.status >= 400 && res.status < 500 && res.status !== 429) return '';
     } catch (err) {
       if (attempt === 3) log('fetch failed', url, String(err));
     }

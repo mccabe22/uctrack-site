@@ -187,7 +187,7 @@ function flatRelayHistory(rows, headerIndex) {
     const [event, rank, year, mark, athletes, meet, venue] = [0, 1, 2, 3, 4, 5, 6].map((c) => trim(at(row, c)));
     if (event === '' || mark === '') continue;
     const search = [event, rank, year, mark, athletes, meet, venue].join(' ').toLowerCase();
-h += `<tr class="ucrl-data-row" data-search="${esc(search)}"><td data-label="Event" class="ucrl-relay-event">${cell(event)}</td><td data-label="Date" class="ucrl-date">${cell(year)}</td><td data-label="Relay Team" class="ucrl-who">${relayTeam(athletes)}</td><td data-label="Performance" class="ucrl-performance">${cell(mark)}</td><td data-label="Meet">${cell(meet)}</td><td data-label="Location">${cell(venue)}</td></tr>`;
+h += `<tr class="ucrl-data-row" data-search="${esc(search)}"><td data-label="Event" class="ucrl-relay-event">${cell(event).replace(/\((\d) person\)/i, '<span class="ucrl-leg">($1 person)</span>')}</td><td data-label="Date" class="ucrl-date">${cell(year)}</td><td data-label="Relay Team" class="ucrl-who">${relayTeam(athletes)}</td><td data-label="Performance" class="ucrl-performance">${cell(mark)}</td><td data-label="Meet">${cell(meet)}</td><td data-label="Location">${cell(venue)}</td></tr>`;
   }
   return h + '</tbody></table></div></div>';
 }
@@ -332,7 +332,7 @@ function dropFreshmanCourses(rows, mode) {
 export async function renderRecordTab(slug, tabKey) {
   const book = RECORD_BOOKS[slug]; const tab = book?.tabs[tabKey];
   if (!tab) return '';
-  let rows = await csvRows(book.sheet, tab.gid, ['pub', 'gvizPlain']);
+  let rows = await csvRows(book.sheet, tab.gid, ['export', 'gviz']);
   if (!rows.length) return '';
   if (tab.maxRows && rows.length > tab.maxRows) rows = rows.slice(0, tab.maxRows);
   if (tab.noFrosh) rows = dropFreshmanCourses(rows, tab.mode);

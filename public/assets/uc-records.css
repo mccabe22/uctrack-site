@@ -507,7 +507,7 @@
 /* Ranked lists: same columns in every event, and a card for each mark on phones. */
 .ucrl-list-table--cards { table-layout: fixed; }
 .ucrl-list-table--cards td { vertical-align: middle; overflow-wrap: break-word; }
-.ucrl-c-rank { width: 62px; } .ucrl-c-date { width: 118px; } .ucrl-c-mark { width: 116px; } .ucrl-c-meet { width: 23%; } .ucrl-c-loc { width: 21%; } .ucrl-c-event { width: 17%; }
+.ucrl-c-rank { width: 62px; } .ucrl-c-date { width: 118px; } .ucrl-c-mark { width: 116px; } .ucrl-c-meet { width: 23%; } .ucrl-c-loc { width: 21%; } .ucrl-c-event { width: 19%; }
 .ucrl-list-table--event .ucrl-c-meet, .ucrl-list-table--event .ucrl-c-loc { width: 17%; }
 .ucrl-date { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ucrl-list-table--cards .ucrl-performance { font-size: 14px; font-variant-numeric: tabular-nums; }
