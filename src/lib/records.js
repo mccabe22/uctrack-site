@@ -211,7 +211,7 @@ function renderTop10(rows, mode) {
       if (started) h += '</tbody></table></div>';
       section = first; klass = ''; started = true;
       h += `<div class="ucrl-list-section ucrl-filter-item" data-search="${esc(first.toLowerCase())}"><h3>${cell(first)}</h3>`;
-      h += `<table class="ucrl-list-table ucrl-list-table--cards">${LIST_COLS}<thead><tr><th>Rank</th><th>Date</th><th>${isRelay ? 'Relay Team' : 'Athlete'}</th><th>Performance</th><th>Meet</th><th>Location</th></tr></thead><tbody>`;
+      h += `<table class="ucrl-list-table ucrl-list-table--cards${isRelay ? '' : ' ucrl-list-table--solo'}">${LIST_COLS}<thead><tr><th>Rank</th><th>Date</th><th>${isRelay ? 'Relay Team' : 'Athlete'}</th><th>Performance</th><th>Meet</th><th>Location</th></tr></thead><tbody>`;
       return;
     }
     if (!started || !/^\d+$/.test(rank)) return;
@@ -277,7 +277,7 @@ function renderClassList(rows) {
       if (/TOP 10 CLASS LISTS|VERIFIED CLASS RECORDS/i.test(first)) continue;
       if (open) h += '</tbody></table></div>';
       event = first; klass = '';
-      h += `<div class="ucrl-list-section ucrl-filter-item" data-search="${esc(event.toLowerCase())}"><h3>${esc(event)}</h3><table class="ucrl-list-table ucrl-list-table--cards">${LIST_COLS}<thead><tr><th>Rank</th><th>Date</th><th>Athlete</th><th>Performance</th><th>Meet</th><th>Location</th></tr></thead><tbody>`;
+      h += `<div class="ucrl-list-section ucrl-filter-item" data-search="${esc(event.toLowerCase())}"><h3>${esc(event)}</h3><table class="ucrl-list-table ucrl-list-table--cards ucrl-list-table--solo">${LIST_COLS}<thead><tr><th>Rank</th><th>Date</th><th>Athlete</th><th>Performance</th><th>Meet</th><th>Location</th></tr></thead><tbody>`;
       open = true; continue;
     }
     if (!open || !/^\d+$/.test(rank)) continue;

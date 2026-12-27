@@ -509,6 +509,7 @@
 .ucrl-list-table--cards td { vertical-align: middle; overflow-wrap: break-word; }
 .ucrl-c-rank { width: 62px; } .ucrl-c-date { width: 118px; } .ucrl-c-mark { width: 116px; } .ucrl-c-meet { width: 23%; } .ucrl-c-loc { width: 21%; } .ucrl-c-event { width: 19%; }
 .ucrl-list-table--event .ucrl-c-meet, .ucrl-list-table--event .ucrl-c-loc { width: 17%; }
+.ucrl-list-table--solo .ucrl-c-meet { width: 25%; } .ucrl-list-table--solo .ucrl-c-loc { width: 30%; }
 .ucrl-date { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ucrl-list-table--cards .ucrl-performance { font-size: 14px; font-variant-numeric: tabular-nums; }
 .ucrl-who { color: var(--ucrl-navy) !important; font-weight: 800; }
@@ -520,9 +521,9 @@
 @media (max-width: 700px) {
   .ucrl-list-table--cards tr.ucrl-data-row {
     display: grid; grid-template-columns: 34px minmax(0,1fr) auto; column-gap: 12px; row-gap: 3px; padding: 12px 14px; align-items: baseline;
-    grid-template-areas: "rank who mark" ". meet date" ". loc loc";
+    grid-template-areas: "rank who mark" ". meet meet" ". loc date";
   }
-  .ucrl-list-table--cards.ucrl-list-table--event tr.ucrl-data-row { grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "event mark" "who who" "meet date" "loc loc"; }
+  .ucrl-list-table--cards.ucrl-list-table--event tr.ucrl-data-row { grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "event mark" "who who" "meet meet" "loc date"; }
   .ucrl-list-table--cards td { display: block !important; width: auto; padding: 0 !important; background: none !important; }
   .ucrl-list-table--cards td:before { display: none; }
   .ucrl-list-table--cards .ucrl-class-divider td { padding: 9px 14px !important; background: #eef4fb !important; }
@@ -535,6 +536,14 @@
   .ucrl-list-table--cards td[data-label="Location"] { grid-area: loc; color: #6b7f95; font-size: 12px; }
   .ucrl-list-table--cards .ucrl-rank { min-width: 30px; }
 }
+
+/* Top 25 lists */
+.ucrl-pick { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; color: #5b6f87; font-size: 13px; font-weight: 800; }
+.ucrl-pick select { min-width: 220px; min-height: 42px; padding: 8px 12px; border: 1px solid var(--ucrl-line); border-radius: 10px; background: #fff; color: var(--ucrl-navy); font: inherit; font-size: 15px; }
+.ucrl-list-table .ucrl-who a { color: var(--ucrl-navy) !important; text-decoration: none !important; }
+.ucrl-list-table .ucrl-who a:hover, .ucrl-list-table .ucrl-who a:focus-visible { color: var(--ucrl-blue) !important; text-decoration: underline !important; }
+.ucrl-list-section[hidden] { display: none; }
+@media (max-width: 700px) { .ucrl-pick select { flex: 1; min-width: 0; font-size: 16px; } }
 
 /* Search filtering must override grid/table/mobile display rules. */
 .ucrl-filter-hidden,

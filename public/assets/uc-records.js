@@ -124,14 +124,16 @@
       }
 
       var url = UCRL.endpoint + '?page=' + encodeURIComponent(page) + '&tab=' + encodeURIComponent(tab);
-      fetch(url, { credentials: 'same-origin' })
-        .then(function (response) {
+      var live = (button.getAttribute('data-live') || '').split(' ');
+      (live[0] ? window.UCTop25.load(live[0], live[1], live[2] === 'class').then(function (html) { return { html: html }; })
+        : fetch(url, { credentials: 'same-origin' }).then(function (response) {
           if (!response.ok) throw new Error('Unable to load this section.');
           return response.json();
-        })
+        }))
         .then(function (data) {
           if (!data || !data.html) throw new Error('Unable to load this section.');
           cache[tab] = data.html;
+          if (tab !== panel.getAttribute('data-active-tab')) return;
           panel.innerHTML = data.html;
           if (status) {
             status.textContent = '';
