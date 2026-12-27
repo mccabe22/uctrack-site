@@ -139,3 +139,4 @@ a:focus-visible,button:focus-visible{outline:3px solid #3d8cff;outline-offset:3p
 
 /* tablet widths: the menu has nine items, so drop the social icons there (they stay in the mobile menu) */
 @media(min-width:801px) and (max-width:1050px){.desktop-nav .header-social{display:none}.desktop-nav .menu{gap:12px}.desktop-nav .menu a{font-size:.7rem}}
+@media(min-width:801px) and (max-width:950px){.desktop-nav .menu{gap:9px}.desktop-nav .menu a{font-size:.64rem;letter-spacing:0}.site-branding .custom-logo{width:140px;height:auto}}
