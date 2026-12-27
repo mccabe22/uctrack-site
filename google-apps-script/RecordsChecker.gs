@@ -1,5 +1,6 @@
 /**
- * UC Track — Records Checker (Winter 2026-27)
+ * UC Track — Records Checker (Winter and Spring)
+ * The same code goes in the winter and the spring results spreadsheet; it knows which one it is in.
  *
  * Every 10 minutes (and from the "UC Records" menu) this script:
  *   1. Reads every visible meet tab and finds marks it has not seen before.
@@ -11,41 +12,68 @@
  *      (re-ranking the list) and notes what it did in the Processing column.
  * Nothing in the record books changes without an Approved row.
  *
- * Grad years come from the record books' class lists. Add anyone missing to the
- * "Classes" tab (Name | Grad Year), or type the class in the review row.
+ * Grad years come from the "Names" tab, then the record books' class lists. Add anyone
+ * missing to the "Classes" tab (Name | Grad Year), or type the class in the review row.
+ *
+ * Ranks count teammates' marks from the same meet. Shuttle hurdle and field event relays,
+ * and all spring relays, are flagged to be added by hand.
  */
 
-var RC = {
-  season: '2026-27',
-  seasonEnd: 2027,
-  records: {
-    Boys:  { id: '1bbsb1bb727pSgLEgBJdkB7SJkFnKUaba27gbljnUuNA', school: 0, top10: 1, classes: 1933507034, relays: 2 },
-    Girls: { id: '1JAKX8cuBBCyh7QcQV0ZuoryYDyDQNVs79JkSQ_QLh5k', school: 0, top10: 1, classes: 2125377032, relays: 2 }
+var RC_SEASONS = {
+  winter: {
+    season: '2026-27', seasonEnd: 2027, book: 'Winter',
+    records: {
+      Boys:  { id: '1bbsb1bb727pSgLEgBJdkB7SJkFnKUaba27gbljnUuNA', school: 0, top10: 1, classes: 1933507034, relays: 2 },
+      Girls: { id: '1JAKX8cuBBCyh7QcQV0ZuoryYDyDQNVs79JkSQ_QLh5k', school: 0, top10: 1, classes: 2125377032, relays: 2 }
+    }
   },
+  spring: {
+    season: '2027', seasonEnd: 2027, book: 'Spring', spring: true,
+    records: {
+      Boys:  { id: '19m7JR2KRS5jrw6j55sd2kbM6mquVl6Chuc4VNvCvGFk', school: 0, top10: 1463460844, classes: 1494004116, relays: 1900000002 },
+      Girls: { id: '1KxHDNfW7sArpwP5iS-YOMNBfZXh36QYTcmmRvYMJyYk', school: 0, top10: 128001608, classes: 2116238297, relays: 1900000001 }
+    }
+  }
+};
+/** Results spreadsheets that use the spring record books. Everything else is winter. */
+var RC_SPRING_SHEETS = ['13pkOkK16goAU_pfKyi6gp-tc1REA2N44sitbYQUEVj4'];
+var RC = {
   skipTabs: ['Schedule', 'Records Review', 'Names', 'Records Sync Log', 'Classes'],
   reviewTab: 'Records Review',
   logTab: 'Records Sync Log',
   classTab: 'Classes',
   email: true
 };
+function rcUse(which) { var c = RC_SEASONS[which]; RC.spring = false; for (var k in c) RC[k] = c[k]; return RC; }
+rcUse('winter');
+/** Pick the season from the spreadsheet this copy is attached to. */
+function rcSetup_() { rcUse(RC_SPRING_SHEETS.indexOf(SpreadsheetApp.getActive().getId()) >= 0 ? 'spring' : 'winter'); }
+
 
 /* ------------------------------------------------------------------ */
 /* Pure helpers (no Google services) — also tested outside Apps Script */
 /* ------------------------------------------------------------------ */
 
 var RELAY_MIN = { 'R:4x200': 80, 'R:4x400': 180, 'R:4x800': 420, 'R:4xMile': 960, 'R:SMR': 180, 'R:DMR': 560 };
-var FIELD = ['Long Jump', 'Triple Jump', 'High Jump', 'Pole Vault', 'Shot Put', 'Weight Throw'];
+var FIELD = ['Long Jump', 'Triple Jump', 'High Jump', 'Pole Vault', 'Shot Put', 'Weight Throw', 'Discus', 'Javelin'];
 var CLASS_NAMES = ['Senior', 'Junior', 'Sophomore', 'Freshman'];
 var MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 
 function rcTrim(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
 function rcKeyName(n) { return rcTrim(n).toLowerCase().replace(/[^a-z' -]/g, ''); }
+/** Same name, or a short form of it ("Matt"/"Matthew"). Teammates like Jayden and Jalele Williams stay separate. */
 function rcSamePerson(a, b) {
   var x = rcKeyName(a), y = rcKeyName(b);
   if (x === y) return true;
   var xs = x.split(' '), ys = y.split(' ');
-  if (xs.length < 2 || ys.length < 2) return false;
-  return xs[xs.length - 1] === ys[ys.length - 1] && xs[0].slice(0, 2) === ys[0].slice(0, 2);
+  if (xs.length < 2 || ys.length < 2 || xs.slice(1).join(' ') !== ys.slice(1).join(' ')) return false;
+  var s = xs[0].length < ys[0].length ? xs[0] : ys[0], l = s === xs[0] ? ys[0] : xs[0];
+  return s.length >= 3 && l.indexOf(s) === 0;
+}
+/** Close enough to ask about, not close enough to merge ("Abbey"/"Abigail Robisky"). */
+function rcSimilar(a, b) {
+  var x = rcKeyName(a).split(' '), y = rcKeyName(b).split(' ');
+  return !rcSamePerson(a, b) && x.length > 1 && y.length > 1 && x[x.length - 1] === y[y.length - 1] && x[0].slice(0, 2) === y[0].slice(0, 2);
 }
 
 /** Canonical record-book event for a results heading, e.g. "55 Meter Dash (Trials)" -> "55 Meter Dash". */
@@ -53,16 +81,19 @@ function rcEvent(raw) {
   var s = rcTrim(raw).toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[–—]/g, '-');
   if (!s) return null;
   if (/relay|\b4\s*x|smr|dmr|medley|shuttle/.test(s)) {
-    if (/shuttle|jump|vault|shot|throw/.test(s)) return null;           // check these by hand
+    if (/shuttle|hurdle|jump|vault|shot|throw|discus|javelin/.test(s)) return 'R:HAND';   // checked by hand
     if (/distance medley|dmr/.test(s)) return 'R:DMR';
     if (/sprint medley|smr/.test(s)) return /\b800\s*m?\s*sprint/.test(s) ? null : 'R:SMR';
-    var m = s.match(/4\s*x\s*(mile|1600|800|400|200)/);
+    var m = s.match(/4\s*x\s*(mile|1600|1500|800|400|200|100)\b/);
     if (!m) return null;
+    if (m[1] === '1500' || m[1] === '100') return RC.spring ? 'R:4x' + m[1] : null;
     return 'R:4x' + (m[1] === '1600' ? 'Mile' : m[1] === 'mile' ? 'Mile' : m[1]);
   }
   if (/pentathlon|heptathlon/.test(s)) return null;
   var f = [['long jump', 'Long Jump'], ['triple jump', 'Triple Jump'], ['high jump', 'High Jump'], ['pole vault', 'Pole Vault'], ['shot put', 'Shot Put'], ['weight throw', 'Weight Throw']];
   for (var i = 0; i < f.length; i++) if (s.indexOf(f[i][0]) >= 0) return f[i][1];
+  if (/discus/.test(s)) return 'Discus';
+  if (/javelin/.test(s)) return 'Javelin';
   if (/\b(2|two)[\s-]*mile/.test(s)) return '2 Mile Run';
   if (/\b(1|one)?[\s-]*mile/.test(s)) return '1 Mile Run';
   var d = s.match(/\b(\d{2,4})\s*(m\b|meter|metre|-meter|m\s)/) || s.match(/^\s*(\d{2,4})\b/);
@@ -163,6 +194,10 @@ function rcParseTab(values, genderOf, seasonEnd) {
       var relay = ev.indexOf('R:') === 0;
       if (relay) {
         if (P[1]) { legs.push(P[1]); continue; }
+        if (ev === 'R:HAND') {
+          if (P[2] && legs.length >= 2) out.push({ gender: genderOf(legs[0]) || gender, event: ev, eventRaw: evRaw, relay: true, byHand: true, name: legs.join('/'), legs: legs.slice(), markRaw: P[2], mark: 0, markText: P[2], date: date, row: r + 1, notes: P[3] });
+          continue;
+        }
         if (P[2] && rcMark(P[2], false) >= (RELAY_MIN[ev] || 0) && legs.length >= 3) {
           out.push({ gender: genderOf(legs[0]) || genderOf(legs[1]) || gender, event: ev, eventRaw: evRaw, relay: true, name: legs.slice(0, 4).join('/'), extraLegs: legs.length > 4, legs: legs.slice(), markRaw: P[2], mark: rcMark(P[2], false), markText: rcMarkText(P[2], false), date: date, row: r + 1, notes: P[3] });
         }
@@ -228,7 +263,10 @@ function rcParseSchool(values) {
     ['School', 'Senior', 'Junior', 'Sophomore', 'Freshman'].forEach(function (c, i) {
       cols[c] = { col: i + 2, mark: rcTrim(values[r][i + 1]), name: rcTrim((values[r + 1] || [])[i + 1]), year: rcTrim((values[r + 2] || [])[i + 1]) };
     });
-    out[a] = { row: r + 1, cols: cols };
+    // spring grid says "100 Meters", "Javelin (New)"; the lists say "100 Meter Dash", "Javelin"
+    if (/\((old|world youth)\)/i.test(a) || /^Records Key$/i.test(a)) continue;
+    var ev = rcEvent(a), key = ev && !/^R:/.test(ev) ? ev : a;
+    if (!out[key]) out[key] = { row: r + 1, cols: cols };
   }
   return { individual: out, relays: relays };
 }
@@ -283,7 +321,11 @@ function rcPlace(list, entry, field, perPerformer) {
 /** Everything a mark qualifies for. */
 function rcEvaluate(entry, book, cls) {
   var field = !entry.relay && rcIsField(entry.event);
-  var res = { qualifies: [], proposed: '', current: '', notes: [] };
+  var res = { qualifies: [], proposed: '', current: '', notes: [], placed: [] };
+  if (entry.byHand || (entry.relay && RC.spring)) {
+    res.qualifies.push('CHECK BY HAND'); res.notes.push('Compare this relay with the relay list. The script can’t add it; ask Claude or type it in.');
+    return res;
+  }
   if (entry.relay) {
     var rb = book.relays[entry.event]; if (!rb) return res;
     var rrec = rb.lists.School && rb.lists.School.rows[0] ? rcMark(rb.lists.School.rows[0].markText, false) : null;
@@ -292,7 +334,7 @@ function rcEvaluate(entry, book, cls) {
     var pr = rcPlace(rb.lists.School, entry, false, false);
     if (pr && pr.qualifies) {
       res.qualifies.push((pr.rank === 1 ? (pr.tie ? 'Ties School Record' : 'SCHOOL RECORD') + ' + ' : '') + 'Relay Top 10 (#' + pr.rank + ')');
-      res.proposed = '#' + pr.rank;
+      res.proposed = '#' + pr.rank; res.placed.push([rb.lists.School, false]);
     }
     return res;
   }
@@ -304,7 +346,13 @@ function rcEvaluate(entry, book, cls) {
   }
   var p = rcPlace(tb.lists.School, entry, field, true);
   if (p && p.alias) res.notes.push('Matched to "' + p.alias + '" on the list — same athlete?');
+  var like = {};
+  [tb.lists.School, cls && book.classes[entry.event] ? book.classes[entry.event].lists[cls] : null].forEach(function (l) {
+    (l ? l.rows : []).forEach(function (e) { if (!e.virtual && rcSimilar(e.name, entry.name)) like[e.name] = 1; });
+  });
+  Object.keys(like).forEach(function (n) { if (!(book.known || {})[rcKeyName(n)]) res.notes.push('Similar name on the list: "' + n + '". Same athlete?'); });
   if (p && p.qualifies) {
+    res.placed.push([tb.lists.School, true]);
     res.qualifies.push((p.rank === 1 ? (p.tie ? 'Ties School Record' : 'SCHOOL RECORD') + ' + ' : '') + 'Top 10 (#' + p.rank + ')');
     res.proposed = 'Top 10 #' + p.rank; res.current = p.currentRank ? 'Top 10 #' + p.currentRank : '';
   }
@@ -312,6 +360,7 @@ function rcEvaluate(entry, book, cls) {
     var cb = book.classes[entry.event];
     var cp = cb ? rcPlace(cb.lists[cls], entry, field, true) : null;
     if (cp && cp.qualifies) {
+      res.placed.push([cb.lists[cls], true]);
       res.qualifies.push(cls + ' Top 10 (#' + cp.rank + (cp.rank === 1 ? (cp.tie ? ', ties class record' : ', CLASS RECORD') : '') + ')');
       res.proposed += (res.proposed ? ' · ' : '') + cls + ' #' + cp.rank;
       if (cp.currentRank) res.current += (res.current ? ' · ' : '') + cls + ' #' + cp.currentRank;
@@ -319,8 +368,29 @@ function rcEvaluate(entry, book, cls) {
   } else if (res.qualifies.length) {
     res.notes.push('Class unknown — type Fr/So/Jr/Sr in the Class column (or add to Classes tab) to check the class list.');
   }
-  if (!field && /^\d+\.\d$/.test(entry.markText) && Number(entry.event.split(' ')[0]) <= 400) res.notes.push('One-decimal time: hand-timed? Check before approving.');
+  if (!field && res.qualifies.length && /\.\d$/.test(entry.markText)) res.notes.push('Time to the tenth: if it was hand timed, reject it. Hand times don’t count.');
+  if (res.qualifies.length && /wind/i.test(entry.notes || '')) res.notes.push('Results notes: ' + entry.notes);
   return res;
+}
+
+/** Check a whole meet, best marks first, so teammates' new marks count in each other's ranks. */
+function rcEvaluateAll(entries, book, clsOf) {
+  var order = entries.map(function (e, i) { return i; }).sort(function (a, b) {
+    var x = entries[a], y = entries[b], f = !x.relay && rcIsField(x.event);
+    return x.event < y.event ? -1 : x.event > y.event ? 1 : (f ? y.mark - x.mark : x.mark - y.mark) || a - b;
+  });
+  var out = [];
+  order.forEach(function (i) {
+    var e = entries[i], f = !e.relay && rcIsField(e.event), res = rcEvaluate(e, book, clsOf(e));
+    res.placed.forEach(function (p) {
+      var l = p[0]; if (/CHECK/.test(res.qualifies[0])) return;
+      if (p[1]) l.rows = l.rows.filter(function (x) { return !rcSamePerson(x.name, e.name); });
+      l.rows.push({ row: 0, rank: '', date: rcFmtDate(e.date), name: e.name, markText: e.markText, meet: e.meet || '', loc: '', virtual: true });
+      l.rows.sort(function (a, b) { var x = rcMark(a.markText, f), y = rcMark(b.markText, f); return f ? y - x : x - y; });
+    });
+    out[i] = res;
+  });
+  return out;
 }
 
 /** New ordered rows for a list after adding a mark (individual lists drop the athlete's old entry). */
@@ -341,7 +411,7 @@ function rcInsert(list, entry, field, perPerformer) {
   return out;
 }
 
-if (typeof module !== 'undefined') module.exports = { rcEvent: rcEvent, rcMark: rcMark, rcMarkText: rcMarkText, rcParseTab: rcParseTab, rcParseLists: rcParseLists, rcParseSchool: rcParseSchool, rcGradYears: rcGradYears, rcClassFor: rcClassFor, rcEvaluate: rcEvaluate, rcInsert: rcInsert, rcPlace: rcPlace, rcIsField: rcIsField, RC: RC };
+if (typeof module !== 'undefined') module.exports = { rcEvent: rcEvent, rcMark: rcMark, rcMarkText: rcMarkText, rcParseTab: rcParseTab, rcParseLists: rcParseLists, rcParseSchool: rcParseSchool, rcGradYears: rcGradYears, rcClassFor: rcClassFor, rcEvaluate: rcEvaluate, rcEvaluateAll: rcEvaluateAll, rcLikeList_: rcLikeList_, rcSamePerson: rcSamePerson, rcUse: rcUse, rcInsert: rcInsert, rcPlace: rcPlace, rcIsField: rcIsField, RC: RC };
 
 /* ------------------------------------------------------------------ */
 /* Google Sheets side                                                   */
@@ -356,6 +426,7 @@ function onOpen() {
 
 /** One-time setup: dropdowns, Classes tab, and the 10-minute trigger. */
 function rcInstall() {
+  rcSetup_();
   var ss = SpreadsheetApp.getActive();
   rcReviewSheet_(ss); rcClassSheet_(ss); rcLogSheet_(ss);
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'rcRun') ScriptApp.deleteTrigger(t); });
@@ -365,6 +436,7 @@ function rcInstall() {
 
 /** Check for new marks, then apply any approved rows. */
 function rcRun() {
+  rcSetup_();
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return 'busy';
   try { var a = rcCheck(); var b = rcApply(); Logger.log(a + '\n' + b); return a + '\n' + b; }
@@ -399,11 +471,12 @@ function rcBook_(gender) {
   var byId = {}; ss.getSheets().forEach(function (s) { byId[s.getSheetId()] = s; });
   var vals = function (gid) { var s = byId[gid]; return { sheet: s, values: s.getDataRange().getDisplayValues() }; };
   var school = vals(c.school), top = vals(c.top10), cls = vals(c.classes), rel = vals(c.relays);
+  var fix = function (blocks) { if (blocks['5K'] && !blocks['5000 Meter Run']) blocks['5000 Meter Run'] = blocks['5K']; return blocks; };
   return {
     sheets: { school: school.sheet, top10: top.sheet, classes: cls.sheet, relays: rel.sheet },
     school: rcParseSchool(school.values),
-    top10: rcParseLists(top.values, false),
-    classes: rcParseLists(cls.values, false),
+    top10: fix(rcParseLists(top.values, false)),
+    classes: fix(rcParseLists(cls.values, false)),
     relays: rcParseLists(rel.values, true)
   };
 }
@@ -411,6 +484,10 @@ function rcBook_(gender) {
 function rcGradMap_(ss, books) {
   var grads = {};
   ['Boys', 'Girls'].forEach(function (g) { var m = rcGradYears(books[g].classes, RC.seasonEnd); for (var k in m) grads[k] = m[k]; });
+  var ns = ss.getSheetByName('Names');              // columns A-D: boys name, grad year, girls name, grad year
+  if (ns) ns.getDataRange().getDisplayValues().forEach(function (r) {
+    [[0, 1], [2, 3]].forEach(function (c) { var n = rcKeyName(r[c[0]]); if (n && /^\d{4}$/.test(rcTrim(r[c[1]]))) grads[n] = Number(r[c[1]]); });
+  });
   var aliases = {};
   var cs = ss.getSheetByName(RC.classTab);
   if (cs) cs.getDataRange().getDisplayValues().slice(1).forEach(function (r) {
@@ -445,23 +522,30 @@ function rcCheck() {
   if (review.getLastRow() > 2) review.getRange(3, 16, review.getLastRow() - 2, 1).getValues().forEach(function (r) { if (r[0]) seen[r[0]] = 1; });
   var books = { Boys: rcBook_('Boys'), Girls: rcBook_('Girls') };
   var gm = rcGradMap_(ss, books), genderOf = rcGenderOf_(ss);
+  books.Boys.known = books.Girls.known = gm.grads;     // everyone on the roster has their own entry
   var now = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
   var newLog = [], newRows = [];
   ss.getSheets().forEach(function (sh) {
     var name = sh.getName();
     if (sh.isSheetHidden() || RC.skipTabs.indexOf(name) >= 0) return;
     var parsed = rcParseTab(sh.getDataRange().getDisplayValues(), genderOf, RC.seasonEnd);
-    parsed.entries.forEach(function (e) {
-      var key = [ss.getId(), name, e.gender, e.eventRaw, e.name, e.markRaw, rcFmtDate(e.date)].join('|').toLowerCase();
-      if (seen[key]) return; seen[key] = 1;
+    var fresh = parsed.entries.filter(function (e) {
+      e.key = [ss.getId(), name, e.gender, e.eventRaw, e.name, e.markRaw, rcFmtDate(e.date)].join('|').toLowerCase();
+      if (seen[e.key]) return false; seen[e.key] = 1;
       e.meet = parsed.title; e.loc = parsed.location;
       var bookName = gm.aliases[rcKeyName(e.name)]; if (bookName && !e.relay) e.name = bookName;
-      var grad = gm.grads[rcKeyName(e.name)], cls = grad ? rcClassFor(grad, RC.seasonEnd) : null;
-      var res = rcEvaluate(e, books[e.gender], cls);
-      newLog.push([key, name, now, [e.gender, e.eventRaw, e.name, e.markRaw, parsed.title, rcFmtDate(e.date)].join('|')]);
-      if (!res.qualifies.length) return;
-      newRows.push(['Pending', RC.season, e.gender, rcEventLabel_(e, books[e.gender]), e.name, cls || '', e.markText, parsed.title,
-                    rcFmtDate(e.date), res.qualifies.join(' • '), res.current, res.proposed, name, '', res.notes.join(' '), key]);
+      return true;
+    });
+    ['Boys', 'Girls'].forEach(function (g) {
+      var mine = fresh.filter(function (e) { return e.gender === g; });
+      var clsOf = function (e) { var grad = gm.grads[rcKeyName(e.name)]; return grad ? rcClassFor(grad, RC.seasonEnd) : null; };
+      rcEvaluateAll(mine, books[g], clsOf).forEach(function (res, i) {
+        var e = mine[i];
+        newLog.push([e.key, name, now, [e.gender, e.eventRaw, e.name, e.markRaw, parsed.title, rcFmtDate(e.date)].join('|')]);
+        if (!res.qualifies.length) return;
+        newRows.push(['Pending', RC.season, e.gender, e.byHand ? e.eventRaw : rcEventLabel_(e, books[e.gender]), e.name, e.relay ? '' : clsOf(e) || '', e.markText, parsed.title,
+                      rcFmtDate(e.date), res.qualifies.join(' • '), res.current, res.proposed, name, '', res.notes.join(' '), e.key]);
+      });
     });
   });
   if (newLog.length) log.getRange(log.getLastRow() + 1, 1, newLog.length, 4).setValues(newLog);
@@ -470,7 +554,7 @@ function rcCheck() {
     rcReviewSheet_(ss);
     if (RC.email) {
       var body = newRows.map(function (r) { return '• ' + r[2] + ' ' + r[3] + ': ' + r[4] + ' ' + r[6] + ' (' + r[7] + ') → ' + r[9]; }).join('\n');
-      MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'UC Records: ' + newRows.length + ' mark(s) to review',
+      MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'UC ' + RC.book + ' records: ' + newRows.length + ' mark(s) to review',
         body + '\n\nApprove or reject them in the Records Review tab:\n' + ss.getUrl() + '#gid=' + review.getSheetId());
     }
   }
@@ -492,6 +576,7 @@ function rcApply() {
     try {
       var gender = r[2];
       books[gender] = books[gender] || rcBook_(gender);
+      if (/^CHECK/.test(r[9]) || (RC.spring && /relay|medley|4\s*x/i.test(r[3]))) { out.setValue('Add by hand: the script does not write this one'); return; }
       out.setValue(rcApplyOne_(ss, books[gender], r));
       books[gender] = rcBook_(gender);                 // re-read after writing
       done++;
@@ -552,6 +637,7 @@ function rcApplyOne_(ss, book, r) {
 /** Rewrite an individual list block (columns B-G) in place; col A labels stay. */
 /** Insert a mark into a list; if it ties the last spot on a full list, add a row so it is kept. */
 function rcAddToList_(sheet, list, entry, field) {
+  if (field) entry = rcLikeList_(list, entry);
   var rows = rcInsert(list, entry, field, true);
   if (!rows.some(function (e) { return e.isNew; })) {
     var last = list.first + list.size - 1;
@@ -561,6 +647,15 @@ function rcAddToList_(sheet, list, entry, field) {
     rows = rcInsert(list, entry, field, true);
   }
   rcWriteList_(sheet, list, rows);
+}
+
+/** Write a field mark the way that list already writes them (49-10.50 or 49' 10.50"). */
+function rcLikeList_(list, entry) {
+  var dash = list.rows.filter(function (e) { return /^\d+-/.test(e.markText); }).length;
+  if (dash * 2 <= list.rows.length) return entry;
+  var c = {}; for (var k in entry) c[k] = entry[k];
+  c.markText = rcMarkText(entry.markText, true).replace(/' /, '-').replace(/"$/, '');
+  return c;
 }
 
 function rcWriteList_(sheet, list, rows) {
