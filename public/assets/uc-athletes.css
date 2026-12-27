@@ -1,0 +1,31 @@
+.uca{max-width:980px;margin:0 auto;color:var(--ink)}
+.uca-sub{color:#d5deec;margin:12px 0 0}
+.uca-label{display:block;font-weight:700;margin-bottom:8px}
+#uca-q{width:100%;min-height:52px;padding:0 16px;font:inherit;font-size:1.05rem;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+#uca-q:focus{outline:0;border-color:var(--blue)}
+.uca-list{margin-top:12px}
+.uca-list a{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:48px;padding:10px 14px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700}
+.uca-list a:hover,.uca-list a:focus-visible{background:var(--light);color:var(--blue)}
+.uca-list a span{font-weight:400;color:var(--muted);white-space:nowrap}
+.uca-msg{color:var(--muted);padding:14px 2px}
+.uca h2{font-size:1.45rem;margin:36px 0 12px}
+.uca h3{font-size:1rem;margin:20px 0 8px;color:var(--muted)}
+.uca-table{width:100%;border-collapse:collapse;font-size:.97rem}
+.uca-table th{font-size:.8rem;text-align:left;color:var(--muted);padding:6px 10px;border-bottom:2px solid var(--line)}
+.uca-table td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.uca-table .m{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.uca-table .d{white-space:nowrap;color:var(--muted)}
+.uca-table small{display:block;color:var(--muted);overflow-wrap:anywhere}
+.uca-table .p{text-align:right;white-space:nowrap}
+.uca-spots{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;padding:0;margin:0;list-style:none}
+.uca-spots li{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
+.uca-spots .rec{border-color:var(--blue);background:#f1f6ff}
+.uca-spots b{display:block}
+.uca-spots span{color:var(--muted);font-size:.92rem}
+.uca details{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:#fff}
+.uca summary{cursor:pointer;padding:14px 16px;font-weight:800;min-height:48px}
+.uca summary em{font-style:normal;font-weight:400;color:var(--muted)}
+.uca details h4{margin:0;padding:12px 10px 4px;font-size:.98rem}
+.uca details h4 span{font-weight:400;color:var(--muted)}
+.uca-note{color:var(--muted);font-size:.9rem;margin-top:22px}
+@media(max-width:600px){.uca-table .hide{display:none}.uca-table th,.uca-table td{padding:8px 6px}.uca summary{padding:14px 12px}}

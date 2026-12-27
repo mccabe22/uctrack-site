@@ -1,0 +1,23 @@
+---
+// Athlete search and profiles. Data comes from the results database (Supabase function "athletes").
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Athletes – Union Catholic Cross Country | Track + Field" description="Search every Union Catholic cross country and track & field athlete since 2004: personal bests, record lists and results."
+  path="/athletes/" ogImage="/wp-content/uploads/2026/07/cropped-cropped-uctflogoheader.png"
+  bodyClass="wp-singular page-template-default page wp-custom-logo wp-embed-responsive wp-theme-uc-championship" styles={['main.css', 'uc-pages.css', 'uc-refresh.css', 'uc-athletes.css']}
+  scripts={[{ src: '/assets/main.js' }, { src: '/assets/uc-athletes.js' }]}>
+  <main id="primary" class="site-main inner-page">
+    <section class="inner-hero"><div class="inner-hero__overlay"></div>
+      <div class="site-shell inner-hero__content"><h1 id="uca-title">Athletes</h1><span aria-hidden="true" class="inner-hero__rule"></span><p id="uca-sub" class="uca-sub">Personal bests, record lists and every result since 2004</p></div>
+    </section>
+    <section class="section inner-content-section"><div class="site-shell">
+      <div class="uca">
+        <label class="uca-label" for="uca-q">Find an athlete</label>
+        <input id="uca-q" type="search" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Type a name">
+        <div id="uca-list" class="uca-list" aria-live="polite"></div>
+        <div id="uca-profile"></div>
+        <noscript><p>This page needs JavaScript.</p></noscript>
+      </div>
+    </div></section>
+  </main>
+</Base>

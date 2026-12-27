@@ -7,6 +7,7 @@ export async function GET() {
   const site = 'https://www.uctrack.com';
   const urls = [
     ...pages.map((p) => site + p.path),
+    site + '/athletes/',
     ...posts.map((p) => `${site}/${p.slug}/`),
     ...categories.map((c) => `${site}/category/${c.slug}/`),
   ];
