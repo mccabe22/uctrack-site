@@ -41,12 +41,13 @@ function sendRecords_(query, prefix) {
 }
 
 var LIST_NOTE = /^(Ties )?((School|Senior|Junior|Soph|Frosh) (Record|#\d+)|((Senior|Junior|Soph|Frosh) )?Course Record)( \(tie\))?$/;
-/** "2nd – PB · NB · 200: 23.15" + "School #4 · Soph #2" = "2nd – PB · School #4 · Soph #2 · NB · 200: 23.15" */
+/** "2nd – PB · NB · 200: 23.15" + "School #4 · Soph #2" = "2nd – PB · School #4 · Soph #2 · NB · 200: 23.15"; "5th" becomes "5th – School #4 · Soph #2" */
 function withLists_(cell, lists) {
-  var parts = String(cell || '').split(/\s+·\s+/).filter(function (p) { return p && !LIST_NOTE.test(p.trim()); }), at = 0;
-  while (at < parts.length && (/^(T-?)?\d+(st|nd|rd|th)\b/i.test(parts[at]) || /^(PB|SB)\b/.test(parts[at]))) at++;
+  var text = String(cell || '').trim(), m = text.match(/^((?:T-?)?\d+(?:st|nd|rd|th))(?:\s+[–-]\s+|(?=\s*·)|$)/i), place = m ? m[1] : '';
+  var parts = text.slice(m ? m[0].length : 0).split(/\s*·\s*/).filter(function (p) { return p.trim() && !LIST_NOTE.test(p.trim()); }), at = 0;
+  while (at < parts.length && /^(PB|SB)\b|^\d+(st|nd|rd|th) Place$|^Junior flight$/i.test(parts[at])) at++;
   if (lists) parts.splice(at, 0, lists);
-  return parts.join(' · ');
+  return [place, parts.join(' · ')].filter(String).join(' – ');
 }
 function letters_(s) { return String(s || '').toLowerCase().replace(/[^a-z]/g, ''); }
 
@@ -85,14 +86,15 @@ function resultsNotes_() {
   console.log('Notes: ' + rows.map(function (x) { return x.ok ? x.after : x.message; }).join(' | '));
 }
 
-/** Copies one meet tab to a new practice Sheet, takes the list notes off, puts them back, compares every cell, and bins the copy. */
+/** Copies every meet tab with list notes to a new practice Sheet, takes the list notes off, puts them back, compares every cell, and bins the copy. */
 function testNotes() {
-  var src = tab_(SpreadsheetApp.openById('1rMiu8Lxe1p2f07VtMHoc0dxZPrnbRzsTOob1kCQaNbY'), 460608862), book = SpreadsheetApp.create('UC notes practice (safe to delete)');
-  try {
+  var from = SpreadsheetApp.openById('1rMiu8Lxe1p2f07VtMHoc0dxZPrnbRzsTOob1kCQaNbY').getSheets(), book = SpreadsheetApp.create('UC notes practice (safe to delete)');
+  try { from.filter(function (x) { return /^\d+\/\d+/.test(x.getName()) && x.getLastRow() > 8; }).forEach(function (src) {
+    if (!src.getRange(1, 1, src.getLastRow(), 9).getDisplayValues().some(function (r) { return /#\d| Record/.test(r[3] + r[8]); })) return;
     var s = src.copyTo(book), box = s.getRange(1, 1, s.getLastRow(), 9), was = box.getDisplayValues(), todo = [];
     was.forEach(function (r, i) {
       [1, 6].forEach(function (c) {
-        var lists = r[c + 2].split(' · ').filter(function (p) { return LIST_NOTE.test(p); }).join(' · '); if (!lists) return;
+        var lists = r[c + 2].replace(/^(T-?)?\d+(st|nd|rd|th) – /i, '').split(' · ').filter(function (p) { return LIST_NOTE.test(p); }).join(' · '); if (!lists) return;
         s.getRange(i + 1, c + 3).setValue(withLists_(r[c + 2], '')); todo.push({ id: i, row: i + 1 + (i % 3) - 1, gender: c === 1 ? 'M' : 'F', type: r[c] ? 'mark' : 'relay', name: r[c], mark: r[c + 1], lists: lists });
       });
     });
@@ -100,7 +102,8 @@ function testNotes() {
     var off = 0, mid = box.getDisplayValues(), bad = 0; mid.forEach(function (r, i) { r.forEach(function (x, j) { if (x !== was[i][j]) off++; }); });
     var ok = todo.map(function (n) { return writeNote_(s, n); }).filter(function (x) { return x.ok; }).length;
     box.getDisplayValues().forEach(function (r, i) { r.forEach(function (x, j) { if (x !== was[i][j]) { bad++; console.log((i + 1) + ': "' + was[i][j] + '" became "' + x + '"'); } }); });
-    console.log('Notes test: ' + todo.length + ' notes taken off (' + off + ' cells), ' + ok + ' written, cells that differ from the original: ' + bad);
+    console.log(src.getName() + ': ' + todo.length + ' notes taken off (' + off + ' cells), ' + ok + ' written, cells that differ from the original: ' + bad);
+  });
   } finally { Drive.Files.update({ trashed: true }, book.getId()); }
 }
 
