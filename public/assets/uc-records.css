@@ -545,6 +545,18 @@
 .ucrl-list-section[hidden] { display: none; }
 @media (max-width: 700px) { .ucrl-pick select { flex: 1; min-width: 0; font-size: 16px; } }
 
+/* Cross country has eight tabs: two rows on a computer (phones still slide). */
+@media (min-width: 901px) { .ucrl-tabs { flex-wrap: wrap; overflow: visible; } .ucrl-toolbar .ucrl-search { flex: 0 0 270px; } }
+.ucrl-relay-section-title[hidden] { display: none; }
+
+/* The line under #10 on the Top 25 lists */
+.ucrl-list-table tbody tr.ucrl-ten td { border-bottom: 3px solid var(--ucrl-blue) !important; }
+@media (max-width: 700px) { .ucrl-list-table tbody tr.ucrl-ten td { border-bottom: 0 !important; } .ucrl-list-table tr.ucrl-ten.ucrl-data-row { border-bottom: 3px solid var(--ucrl-blue) !important; } }
+
+/* The record book brings its own cards, so the page's white box behind it goes away. */
+.article--page:has(> .article__content > .ucrl-shell) { padding: 0; background: none; border: 0; box-shadow: none; }
+.article--page:has(> .article__content > .ucrl-shell)::before { display: none; }
+
 /* Search filtering must override grid/table/mobile display rules. */
 .ucrl-filter-hidden,
 .ucrl-filter-hidden.ucrl-record-card,

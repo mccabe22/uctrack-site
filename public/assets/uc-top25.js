@@ -214,19 +214,30 @@
     var t = m[1].replace(/\bUC\s*\/\s*/, '').split(/\s*(?:,|\/|&| and )\s*/).filter(Boolean).map(function (x) { return x.replace(/^(GL|Gov\. Livingston)$/, 'Governor Livingston').replace(/^(ALJ|Johnson)$/, 'Arthur L. Johnson').replace(/^RC$/, 'Roselle Catholic'); });
     return 'Dual Meet vs. ' + (t.length > 1 ? t.slice(0, -1).join(', ') + ' & ' + t[t.length - 1] : t[0]);
   }
+  // Cross country has its own meets with the same words in them (Cougar, Ridge), so it has its own short list.
+  var XC_MEETS = [
+    [/catholic conf|njctc/i, 'NJCTC Championships'], [/union county conf/i, 'Union County Conference Championships'], [/union county champ/i, 'Union County Championships'],
+    [/mountain valley/i, 'Mountain Valley Conference Championships'], [/meet of champ/i, 'NJSIAA Meet of Champions'], [/sectional/i, 'NJSIAA Sectional Championships'],
+    [/non.?public.*state/i, 'NJSIAA Group Championships'], [/paul short/i, 'Paul Short Run'], [/running ?lane/i, 'RunningLane Championships'], [/bowdoin xc/i, 'Bowdoin XC Classic']
+  ];
+  function xcMeet(m) { return dual(tidy(XC_MEETS, m).replace(/^UC vs/i, 'Meet vs').replace(/^Quad Meet:/i, 'Meet:')); }
   function season(name, meet) { return meet === 'New Balance Nationals' ? 'New Balance Nationals ' + (name === 'indoor' ? 'Indoor' : 'Outdoor') : meet; }
 
   var COLS = '<colgroup><col class="ucrl-c-rank"><col class="ucrl-c-date"><col class="ucrl-c-who"><col class="ucrl-c-mark"><col class="ucrl-c-meet"><col class="ucrl-c-loc"></colgroup><thead><tr><th>Rank</th><th>Date</th><th>Athlete</th><th>Performance</th><th>Meet</th><th>Location</th></tr></thead>';
-  function line(r, s, words) {
-    var meet = season(s, tidy(MEETS, r[5], dual)) || '—', place = tidy(PLACES, r[6]) || '—', date = !r[4] || r[4] === 'N/A' ? '—' : r[4];
-    return '<tr class="ucrl-data-row" data-search="' + esc((words + ' ' + r[1] + ' ' + r[3] + ' ' + date + ' ' + meet + ' ' + place).toLowerCase()) + '"><td data-label="Rank"><span class="ucrl-rank">' + r[0] + '</span></td><td data-label="Date" class="ucrl-date">' + esc(date) + '</td><td data-label="Athlete" class="ucrl-who">' +
+  // A heavier line under the last of the top ten.
+  function lines(rows, s, words) { return rows.map(function (r, i) { return line(r, s, words, r[0] <= 10 && rows[i + 1] && rows[i + 1][0] > 10); }).join(''); }
+  function line(r, s, words, end) {
+    var meet = (s === 'xc' ? xcMeet(r[5]) : season(s, tidy(MEETS, r[5], dual))) || '—', place = (s === 'xc' ? r[6] : tidy(PLACES, r[6])) || '—', date = !r[4] || r[4] === 'N/A' ? '—' : r[4];
+    return '<tr class="ucrl-data-row' + (end ? ' ucrl-ten' : '') + '" data-search="' + esc((words + ' ' + r[1] + ' ' + r[3] + ' ' + date + ' ' + meet + ' ' + place).toLowerCase()) + '"><td data-label="Rank"><span class="ucrl-rank">' + r[0] + '</span></td><td data-label="Date" class="ucrl-date">' + esc(date) + '</td><td data-label="Athlete" class="ucrl-who">' +
       (r[2] ? '<a href="/athletes/?id=' + r[2] + '">' + esc(r[1]) + '</a>' : esc(r[1])) + '</td><td data-label="Performance" class="ucrl-performance">' + esc(r[3]) + '</td><td data-label="Meet">' + esc(meet) + '</td><td data-label="Location">' + esc(place) + '</td></tr>';
   }
   function render(events, s, byClass) {
-    var pick = '<label class="ucrl-pick"><span>Event</span><select>' + '<option value="">All events</option>' + events.map(function (e, i) { return '<option value="' + i + '">' + esc(e.name) + '</option>'; }).join('') + '</select></label>';
+    events.forEach(function (e) { e.name = e.name.replace('Golf Course Portland', 'Golf Course, Portland'); });
+    var pick = '<label class="ucrl-pick"><span>' + (s === 'xc' ? 'Course' : 'Event') + '</span><select>' + '<option value="">All ' + (s === 'xc' ? 'courses' : 'events') + '</option>' + events.map(function (e, i) { return '<option value="' + i + '">' + esc(e.name) + '</option>'; }).join('') + '</select></label>';
     return pick + '<div class="ucrl-leaderboards">' + events.map(function (e, i) {
-      var body = byClass ? (e.cls || []).map(function (c) { return '<tr class="ucrl-class-divider"><td colspan="6">' + CLS[c[0]] + '</td></tr>' + c[1].map(function (r) { return line(r, s, e.name + ' ' + CLS[c[0]]); }).join(''); }).join('') : (e.all || []).map(function (r) { return line(r, s, e.name); }).join('');
-      return body ? '<div class="ucrl-list-section ucrl-filter-item" data-event="' + i + '" data-search="' + esc(e.name.toLowerCase()) + '"><h3>' + esc(e.name) + '</h3><table class="ucrl-list-table ucrl-list-table--cards ucrl-list-table--solo">' + COLS + '<tbody>' + body + '</tbody></table></div>' : '';
+      var body = byClass ? (e.cls || []).map(function (c) { return '<tr class="ucrl-class-divider"><td colspan="6">' + CLS[c[0]] + '</td></tr>' + lines(c[1], s, e.name + ' ' + CLS[c[0]]); }).join('') : lines(e.all || [], s, e.name);
+      var old = e.old && !(events[i - 1] || {}).old ? '<div class="ucrl-relay-section-title">COURSES NO LONGER CONTESTED</div>' : '';
+      return body ? old + '<div class="ucrl-list-section ucrl-filter-item" data-event="' + i + '" data-search="' + esc(e.name.toLowerCase()) + '"><h3>' + esc(e.name) + '</h3><table class="ucrl-list-table ucrl-list-table--cards ucrl-list-table--solo">' + COLS + '<tbody>' + body + '</tbody></table></div>' : '';
     }).join('') + '</div>';
   }
   var got = {};
@@ -234,7 +245,9 @@
     render: render, tidyMeet: function (m, s) { return season(s, tidy(MEETS, m, dual)); }, tidyPlace: function (p) { return tidy(PLACES, p); },
     load: function (s, g, byClass) {
       var k = s + g;
-      got[k] = got[k] || fetch(API + '?s=' + s + '&g=' + g).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(function (e) { delete got[k]; throw e; });
+      got[k] = got[k] || fetch(API + '?s=' + s + '&g=' + g).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .catch(function () { return fetch('/top25-data/' + k + '.json').then(function (r) { return r.json(); }).then(function (j) { if (!j) throw new Error('no copy'); return j; }); }) // copy from the last site build
+        .catch(function (e) { delete got[k]; throw e; });
       return got[k].then(function (j) { return render(j, s, byClass); });
     }
   };
@@ -242,5 +255,6 @@
     var sel = ev.target; if (!sel.closest || !sel.closest('.ucrl-pick')) return;
     var panel = sel.closest('.ucrl-panel') || document;
     Array.prototype.forEach.call(panel.querySelectorAll('.ucrl-list-section[data-event]'), function (x) { x.hidden = sel.value !== '' && x.getAttribute('data-event') !== sel.value; });
+    Array.prototype.forEach.call(panel.querySelectorAll('.ucrl-relay-section-title'), function (x) { x.hidden = sel.value !== ''; });
   });
 }());
