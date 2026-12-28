@@ -28,7 +28,7 @@
     if (!p.bests.length) return '';
     return '<h2>Personal bests</h2>' + ORDER.map(function (s) {
       var b = p.bests.filter(function (x) { return x.season === s; }); if (!b.length) return '';
-      return '<h3>' + SEASON[s] + '</h3><table class="uca-table"><thead><tr><th>' + (s === 'xc' ? 'Course' : 'Event') + '</th><th>Mark</th><th class="hide">Meet</th><th>Date</th></tr></thead><tbody>' + b.map(function (x) {
+      return '<h3>' + SEASON[s] + '</h3><table class="uca-table uca-pb"><thead><tr><th>' + (s === 'xc' ? 'Course' : 'Event') + '</th><th>Mark</th><th class="hide">Meet</th><th>Date</th></tr></thead><tbody>' + b.map(function (x) {
         return '<tr><td>' + esc(x.event) + '</td><td class="m">' + esc(x.mark) + (x.hand ? '<small>hand timed</small>' : x.wind ? '<small>wind-aided</small>' : '') + '</td><td class="hide">' + esc(x.meet) + '</td><td class="d">' + date(x.date) + '</td></tr>'; }).join('') + '</tbody></table>';
     }).join('');
   }
@@ -60,7 +60,7 @@
       var last = '', h = '', open = false;
       s.rows.forEach(function (r) {
         var m = r.date + r.meet;
-        if (m !== last) { if (open) h += '</tbody></table>'; h += '<h4>' + esc(r.meet) + ' <span>' + date(r.date) + (r.season === 'xc' && r.venue ? ' · ' + esc(r.venue) : '') + '</span></h4><table class="uca-table"><tbody>'; open = true; last = m; }
+        if (m !== last) { if (open) h += '</tbody></table>'; h += '<h4>' + esc(r.meet) + ' <span>' + date(r.date) + (r.season === 'xc' && r.venue ? ' · ' + esc(r.venue) : '') + '</span></h4><table class="uca-table uca-rs"><tbody>'; open = true; last = m; }
         var leg = r.kind === 'relay_leg', extra = leg ? (r.team ? 'Team ' + r.team : '') : (r.notes || '').replace(/^\s*\d+(st|nd|rd|th)( pl(ace)?)?\s*(–|·|-|$)\s*/i, '');
         h += '<tr><td>' + esc(r.event) + (r.round && !new RegExp(r.round, 'i').test(r.event || '') ? ' (' + esc(r.round) + ')' : '') + (leg ? ' leg' : '') + (extra ? '<small>' + esc(extra) + '</small>' : '') + '</td><td class="m">' + esc(r.mark || r.status || '–') + '</td><td class="p">' + (r.place ? ord(r.place) : '') + '</td></tr>';
       });

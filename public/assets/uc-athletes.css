@@ -16,6 +16,10 @@
 .uca-table .m{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .uca-table .d{white-space:nowrap;color:var(--muted)}
 .uca-table small{display:block;color:var(--muted);overflow-wrap:anywhere}
+/* same column widths in every table, so marks line up down the page */
+.uca-table{table-layout:fixed}
+.uca-pb th:nth-child(1){width:32%}.uca-pb th:nth-child(2){width:15%}.uca-pb th:nth-child(4){width:120px}
+.uca-rs td:nth-child(2){width:120px}.uca-rs td:nth-child(3){width:64px}
 .uca-table .p{text-align:right;white-space:nowrap}
 .uca-spots{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;padding:0;margin:0;list-style:none}
 .uca-spots li{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
@@ -28,4 +32,4 @@
 .uca details h4{margin:0;padding:12px 10px 4px;font-size:.98rem}
 .uca details h4 span{font-weight:400;color:var(--muted)}
 .uca-note{color:var(--muted);font-size:.9rem;margin-top:22px}
-@media(max-width:600px){.uca-table .hide{display:none}.uca-table th,.uca-table td{padding:8px 6px}.uca summary{padding:14px 12px}}
+@media(max-width:600px){.uca-pb th:nth-child(1){width:auto}.uca-pb th:nth-child(2){width:96px}.uca-pb th:nth-child(4){width:98px}.uca-rs td:nth-child(2){width:88px}.uca-rs td:nth-child(3){width:50px}.uca-table .hide{display:none}.uca-table th,.uca-table td{padding:8px 6px}.uca summary{padding:14px 12px}}
