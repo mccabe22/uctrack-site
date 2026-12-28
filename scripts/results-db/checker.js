@@ -48,11 +48,17 @@ export function candidates(results, grads) {
   }
   for (const rows of blocks.values()) {
     const team = rows.filter((r) => r.kind === "relay_team" && r.val != null && !r.status), legs = rows.filter((r) => r.kind === "relay_leg").sort((a, b) => (a.leg ?? 0) - (b.leg ?? 0));
+    // field relays and the 3x400 hurdles are often entered with no team line: add the athletes up
+    const l0 = legs[0], need = l0 && (l0.evKind === "relay_field" ? (/3$/.test(l0.code || "") ? 3 : 2) : l0.code === "3x400H" ? 3 : 0);
+    if (!team.length && need && legs.length === need && legs.every((l) => l.val != null && !l.status) && l0.season === "outdoor") {
+      const val = Math.round(legs.reduce((s, l) => s + Number(l.val), 0) * 100) / 100, m = Math.floor(val / 60);
+      team.push({ ...l0, kind: "relay_team", leg: null, aid: null, name: null, notes: "", val, mark: l0.code === "3x400H" ? `${m}:${(val - m * 60).toFixed(2).padStart(5, "0")}` : "", added: true });
+    }
     for (const r of team) {
       const field = isField(r.code || "", r.evKind); if (!r.code) continue;
       const want = field ? (/3$/.test(r.code) ? 3 : 2) : r.code === "3x400H" ? 3 : 4, notes = [];
       if (legs.length !== want || legs.some((l) => !l.name)) notes.push(`${legs.length} of ${want} names are in the results. Check who ran.`);
-      out.push({ type: "relay", season: r.season, gender: r.gender, code: r.code, aid: null, aids: legs.map((l) => l.aid), who: legs.map((l) => l.name || "?").join(" / "), cls: null, val: r.val, mark: markText(r, r.code), date: usDate(r.date), d: r.date, meet: r.meet, venue: r.venue || "", field, hand: handTimed(r, hand), event: r.event, notes: r.notes || "", warn: notes });
+      out.push({ type: "relay", season: r.season, gender: r.gender, code: r.code, aid: null, aids: legs.map((l) => l.aid), who: legs.map((l) => l.name || "?").join(" / "), cls: null, val: r.val, mark: markText(r, r.code), date: usDate(r.date), d: r.date, meet: r.meet, venue: r.venue || "", field, hand: handTimed(r, hand), event: r.event, notes: r.notes || "", warn: r.added ? [...notes, "There is no team total in the results, so I added the athletes' marks."] : notes, added: r.added || undefined });
     }
     // cross country varsity team average: the first five
     const x = rows.filter((r) => r.season === "xc" && r.kind === "individual" && r.val != null && !r.status && r.code);
@@ -96,7 +102,7 @@ export function place(c, entries, has) {
     const own = c.type === "mark" ? rows.find((e) => owns(e, c)) : null;
     if (own && !better(c.val, own.val, c.field)) continue;
     const others = rows.filter((e) => e !== own), rank = 1 + others.filter((e) => better(e.val, c.val, c.field)).length;
-    const max = list === "relay_history" && c.season === "outdoor" ? 1 : 10; if (rank > max) continue;
+    if (rank > 10) continue;
     hits.push({ list, cls, rank, tie: others.some((e) => same(e.val, c.val)), old: own ? own.mark : "", size: others.length });
   }
   return hits;
@@ -116,10 +122,9 @@ export function add(c, hits, entries, id = "new") {
       if (!(h.tie && c.type === "relay")) rows.forEach((e) => drop.add(e)); else base.row = top.row + 0.5;
       ins.push(base); continue;
     }
-    let keep = rows.filter((e) => !(c.type === "mark" && owns(e, c)));
-    if (h.list === "relay_history" && c.season === "outdoor" && !h.tie) keep = [];
+    const keep = rows.filter((e) => !(c.type === "mark" && owns(e, c)));
     keep.push(base); keep.sort((a, b) => (c.field ? b.val - a.val : a.val - b.val) || (a === base) - (b === base) || a.row - b.row);
-    let last = null, r = 0; const cap = h.list === "top10" || h.list === "class_top10";
+    let last = null, r = 0; const cap = h.list === "top10" || h.list === "class_top10" || h.list === "relay_history" && c.season === "outdoor"; // the winter relay lists run longer than ten
     keep.forEach((e, i) => { if (last == null || !same(last, e.val)) r = i + 1; last = e.val; if (cap && r > 10) return; if (e === base) base.rank = r; else rank.set(e, r); });
     rows.filter((e) => !rank.has(e)).forEach((e) => drop.add(e));
     ins.push(base);

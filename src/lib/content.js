@@ -30,6 +30,7 @@ export async function recordTabHtml(slug, tab) {
       const j = r.ok ? await r.json() : null;
       if (j?.html?.length > 200) return j.html;
     } catch { /* use the Sheet */ }
+    if (/^spring-.*relay-history$/.test(key)) { warn(`record book ${key}: the database did not answer; using saved copy`); return saved; } // kept in the database, not the Sheet
     warn(`record book ${key}: the database did not answer; reading the Google Sheet`);
     const html = await renderRecordTab(slug, tab);
     if (!html || html.length < 200) { warn(`record book ${key} could not be read from Google Sheets; using saved copy`); return saved; }

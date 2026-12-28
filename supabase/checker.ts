@@ -98,7 +98,7 @@ async function decide(tx: Any, id: number, action: string, cls: string) {
 /** Queues the note for this mark, and corrects notes already queued or written for teammates at the same meet. */
 async function note(tx: Any, id: number, c: Any, entries: Any[]) {
   const put = (i: number, lists: string) => tx`insert into results.sheet_notes(alert_id, lists) values (${i}, ${lists}) on conflict (alert_id) do update set lists = excluded.lists, status = 'waiting', tries = 0, updated_at = now() where results.sheet_notes.lists <> excluded.lists`;
-  if (c.type !== "team") await put(id, describe(standing(c, entries), c));
+  if (c.type !== "team" && !c.added) await put(id, describe(standing(c, entries), c));
   const rest = await tx`select a.id, a.mark from results.sheet_notes n join results.record_alerts a on a.id = n.alert_id where a.id <> ${id} and a.season = ${c.season} and a.gender = ${c.gender} and a.mark->>'code' = ${c.code} and a.mark->>'d' = ${c.d}`;
   for (const r of rest) await put(Number(r.id), describe(standing(r.mark, entries), r.mark));
 }
