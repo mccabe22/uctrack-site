@@ -129,6 +129,7 @@ async function dry(c: Any) {
   const look = (tx: Any) => tx`select l.source_tab t, l.class_year c, l.list_rank r, l.athlete_text who, l.mark_text m, l.date_text d, l.meet, (select count(*) from results.entry_athletes ea where ea.entry_id = l.id and ea.athlete_id is not null)::int linked from results.list_entries l where l.season = ${c.season} and l.gender = ${c.gender} and l.event_code = ${c.code} and (l.class_year is null or l.class_year = ${c.cls ?? null}) order by 1, 2 nulls first, 3, l.source_row`;
   try {
     await sql.begin(async (tx: Any) => {
+      if (c.forget) await tx`delete from results.list_entries where season = ${c.season} and gender = ${c.gender} and event_code = ${c.code} and athlete_text = ${c.who}`; delete c.forget;
       const before = await look(tx);
       const [a] = await tx`insert into results.record_alerts(key, season, gender, kind, mark, lists) values ('dry', ${c.season}, ${c.gender}, 'add', ${tx.json(c)}, '') returning id`;
       await decide(tx, a.id, "approve", c.say ?? "");
