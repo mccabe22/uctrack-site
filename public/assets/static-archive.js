@@ -56,4 +56,15 @@
     if (mapped) return nativeFetch.call(this, mapped, { credentials: 'same-origin' });
     return nativeFetch.apply(this, arguments);
   };
+
+  // The latest finished season is already open on the page: refresh it from the database, unless a meet is open.
+  function refresh() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-live-season]'), function (el) {
+      var saved = el.getAttribute('data-live-season');
+      live(season(saved), saved).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+        if (html && !el.querySelector('details[open]')) el.innerHTML = html;
+      }).catch(function () {});
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refresh); else refresh();
 })();

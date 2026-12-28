@@ -428,6 +428,25 @@ function hasMarks(m) {
     trim(ev.teamResult) !== '' || trim(ev.teamNote) !== '' || (ev.athletes || []).some((a) => trim(a.result) !== ''));
 }
 
+/** Look of the meet cards for every season on a schedule page (also the saved and database ones). */
+export const MEET_STYLE = '<style>.uc-xc-native-status--entries{background:#fff3df;color:#9a5600}'
+    + '.uc-spring-native-event--relay .uc-xc-native-event-head>span.uc-event-time{display:inline;padding:0;border-radius:0;background:none;color:#c8d5e6;font-size:.67rem;font-weight:inherit;letter-spacing:normal;text-transform:none}'
+    // Phone cards: labels in a fixed left column, values left-aligned beside them (all results tables).
+    + '@media(max-width:560px){.article__content .uc-xc-native-table td{display:grid!important;grid-template-columns:84px minmax(0,1fr);column-gap:10px;justify-content:start;align-items:baseline;text-align:left!important}'
+    + '.article__content .uc-xc-native-table td:before{white-space:nowrap}}'
+    // Meet header cards (all seasons, incl. saved archives): date, meet name, location on its own line, then
+    // start time and departure time on one line. No status badge: the bottom bar shows status by color
+    // (blue = View Meet Results, amber = View Entries, gray = Upcoming / No Results).
+    + 'article.uc-xc-native-meet .uc-xc-native-status,article.uc-xc-native-meet>.uc-xc-native-meet-main>div:has(>.uc-xc-native-status){display:none!important}'
+    + 'article.uc-xc-native-meet>.uc-xc-native-meet-main{grid-template-columns:205px minmax(0,1fr)}'
+    + 'article.uc-xc-native-meet>.uc-xc-native-meet-main .uc-xc-native-meta{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 14px;align-items:center}'
+    + 'article.uc-xc-native-meet>.uc-xc-native-meet-main .uc-xc-native-meta>span:first-child{grid-column:1/-1}'
+    + 'article.uc-xc-native-meet .uc-xc-native-toggle--entries>summary{background:#f2b31b;color:#031222}'
+    + 'article.uc-xc-native-meet .uc-meet-bar,article.uc-xc-native-meet:not(:has(details)):not(:has(.uc-meet-bar))::after{display:flex;align-items:center;justify-content:center;padding:11px 18px;border-top:1px solid #e1e7ef;background:#eef1f5;color:#6b7788;font-size:.7rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase}'
+    + 'article.uc-xc-native-meet:not(:has(details)):not(:has(.uc-meet-bar))::after{content:"No Results"}'
+    + '@media(max-width:800px){article.uc-xc-native-meet>.uc-xc-native-meet-main{grid-template-columns:minmax(0,1fr);gap:6px}'
+    + 'article.uc-xc-native-meet>.uc-xc-native-meet-main h5{margin:0}}</style>';
+
 /**
  * Season list built from the sheet's visible tabs. cfg: { kind: 'xc'|'track', sheet, scheduleGid, scheduleCol,
  * start, end, year, current, tabs (fallback ids), saved (gid → meet) }.
@@ -490,23 +509,7 @@ export async function renderSeasonByTabs(cfg) {
   entries.sort((a, b) => (a.sortKey < b.sortKey ? -1 : a.sortKey > b.sortKey ? 1 : a.order - b.order));
 
   const xc = cfg.kind === 'xc';
-  let h = '<style>.uc-xc-native-status--entries{background:#fff3df;color:#9a5600}'
-    + '.uc-spring-native-event--relay .uc-xc-native-event-head>span.uc-event-time{display:inline;padding:0;border-radius:0;background:none;color:#c8d5e6;font-size:.67rem;font-weight:inherit;letter-spacing:normal;text-transform:none}'
-    // Phone cards: labels in a fixed left column, values left-aligned beside them (all results tables).
-    + '@media(max-width:560px){.article__content .uc-xc-native-table td{display:grid!important;grid-template-columns:84px minmax(0,1fr);column-gap:10px;justify-content:start;align-items:baseline;text-align:left!important}'
-    + '.article__content .uc-xc-native-table td:before{white-space:nowrap}}'
-    // Meet header cards (all seasons, incl. saved archives): date, meet name, location on its own line, then
-    // start time and departure time on one line. No status badge: the bottom bar shows status by color
-    // (blue = View Meet Results, amber = View Entries, gray = Upcoming / No Results).
-    + 'article.uc-xc-native-meet .uc-xc-native-status,article.uc-xc-native-meet>.uc-xc-native-meet-main>div:has(>.uc-xc-native-status){display:none!important}'
-    + 'article.uc-xc-native-meet>.uc-xc-native-meet-main{grid-template-columns:205px minmax(0,1fr)}'
-    + 'article.uc-xc-native-meet>.uc-xc-native-meet-main .uc-xc-native-meta{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 14px;align-items:center}'
-    + 'article.uc-xc-native-meet>.uc-xc-native-meet-main .uc-xc-native-meta>span:first-child{grid-column:1/-1}'
-    + 'article.uc-xc-native-meet .uc-xc-native-toggle--entries>summary{background:#f2b31b;color:#031222}'
-    + 'article.uc-xc-native-meet .uc-meet-bar,article.uc-xc-native-meet:not(:has(details)):not(:has(.uc-meet-bar))::after{display:flex;align-items:center;justify-content:center;padding:11px 18px;border-top:1px solid #e1e7ef;background:#eef1f5;color:#6b7788;font-size:.7rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase}'
-    + 'article.uc-xc-native-meet:not(:has(details)):not(:has(.uc-meet-bar))::after{content:"No Results"}'
-    + '@media(max-width:800px){article.uc-xc-native-meet>.uc-xc-native-meet-main{grid-template-columns:minmax(0,1fr);gap:6px}'
-    + 'article.uc-xc-native-meet>.uc-xc-native-meet-main h5{margin:0}}</style>';
+  let h = MEET_STYLE;
   // Compact symbol key for track seasons (symbols used in the meet-tab Notes column).
   if (!xc) {
     h += '<style>.uc-symbol-key{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px;align-items:baseline;margin:0 0 .5rem;padding:7px 10px;border:1px solid #e1e7ef;border-radius:10px;background:#fff;font-size:.64rem;line-height:1.2;color:#5b6676}'

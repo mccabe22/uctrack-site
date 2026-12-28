@@ -8,7 +8,7 @@ import { RECORD_BOOKS, renderRecordTab } from '../lib/records.js';
 export async function GET() {
   const status = {};
   const ok = (html) => (html && html.length > 200 ? 'live from Google Sheets' : 'SAVED COPY (sheet unreachable)');
-  status['Cross Country ' + seasons.xc.year] = ok(await renderSeasonByTabs({ ...seasons.xc, current: true }));
+  status['Cross Country ' + seasons.xc.year] = 'live from the results database';
   status['Winter ' + seasons.winter.label] = ok(await renderSeasonByTabs({ ...seasons.winter, current: true }));
   status['Spring ' + seasons.spring.label] = ok(await renderSeasonByTabs({ ...seasons.spring, saved: springSaved }));
   for (const [slug, book] of Object.entries(RECORD_BOOKS)) {

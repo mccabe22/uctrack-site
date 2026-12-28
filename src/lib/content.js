@@ -1,7 +1,8 @@
 // Builds the final HTML for each saved page, filling in the Google-Sheets-driven blocks.
+import fs from 'node:fs';
 import seasons from '../data/seasons.json';
 import { getPosts } from './news.js';
-import { renderSeasonByTabs } from './seasons.js';
+import { renderSeasonByTabs, MEET_STYLE } from './seasons.js';
 import springSaved from '../data/spring-2026-saved.json';
 import { RECORD_BOOKS, renderRecordTab } from './records.js';
 import { esc } from './util.js';
@@ -75,7 +76,11 @@ export async function renderPageHtml(page) {
     if (!live) warn(`${label} sheet could not be read; using saved copy`);
     fill(key, live || page.live[key]);
   };
-  await season('xc-2026', { ...seasons.xc, current: true }, 'cross country season');
+  // 2026 cross country is finished: saved copy here, and static-archive.js swaps in the database's answer.
+  if (html.includes('<!--LIVE:xc-2026-->')) {
+    const saved = fs.readFileSync('public/archive/xc-2026.html', 'utf8');
+    fill('xc-2026', `${MEET_STYLE}<div data-live-season="/archive/xc-2026.html">${saved}</div>`);
+  }
   await season('winter-2026-27', { ...seasons.winter, current: true }, 'winter season');
   await season('spring-current', { ...seasons.spring, saved: seasons.spring.useSaved ? springSaved : undefined }, 'spring season');
   if (html.includes('<!--LIVE:records-->')) {
