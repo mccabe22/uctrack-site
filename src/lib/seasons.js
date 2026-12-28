@@ -444,6 +444,12 @@ export const MEET_STYLE = '<style>.uc-xc-native-status--entries{background:#fff3
     + 'article.uc-xc-native-meet .uc-xc-native-toggle--entries>summary{background:#f2b31b;color:#031222}'
     + 'article.uc-xc-native-meet .uc-meet-bar,article.uc-xc-native-meet:not(:has(details)):not(:has(.uc-meet-bar))::after{display:flex;align-items:center;justify-content:center;padding:11px 18px;border-top:1px solid #e1e7ef;background:#eef1f5;color:#6b7788;font-size:.7rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase}'
     + 'article.uc-xc-native-meet:not(:has(details)):not(:has(.uc-meet-bar))::after{content:"No Results"}'
+    // Same column widths in every race and event, so the results line up down the page (phones use cards instead).
+    + '@media(min-width:561px){.uc-xc-native-table-wrap{container-type:inline-size}.article__content .uc-xc-native-table{display:table!important;table-layout:fixed}'
+    + '.article__content .uc-xc-results-table th:nth-child(1){width:36px}.article__content .uc-xc-results-table th:nth-child(3){width:74px}.article__content .uc-xc-results-table th:nth-child(4){width:35%}.article__content .uc-xc-results-table td:nth-child(4){white-space:normal;overflow-wrap:anywhere}'
+    + '.article__content .uc-spring-native-table th:nth-child(1){width:40%}.article__content .uc-spring-native-table th:nth-child(2){width:22%}'
+    + '@container(min-width:480px){.article__content .uc-xc-results-table th:nth-child(1){width:52px}.article__content .uc-xc-results-table th:nth-child(3){width:100px}.article__content .uc-xc-results-table th:nth-child(4){width:42%}.article__content .uc-spring-native-table th:nth-child(1){width:34%}}}'
+    + '.uc-xc-native-event-head>span{white-space:nowrap;flex:0 0 auto}'
     + '@media(max-width:800px){article.uc-xc-native-meet>.uc-xc-native-meet-main{grid-template-columns:minmax(0,1fr);gap:6px}'
     + 'article.uc-xc-native-meet>.uc-xc-native-meet-main h5{margin:0}}</style>';
 
