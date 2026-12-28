@@ -1,5 +1,5 @@
 /**
- * UC Database: nightly backup, and the records emails.
+ * UC Database: nightly backup, the records emails, and the notes in the results Sheet.
  *
  * Records emails: every 10 minutes, asks the results database if a new mark belongs on a record or
  * Top 10 list. If so, emails this account a link to approve it. (recordsEmail)
@@ -8,8 +8,11 @@
  * to a private folder ("UC Database Backups") in this account's Google Drive.
  * Keeps 14 nights, plus the first of each month for a year. Emails only if a night fails.
  *
+ * Notes: after a mark is approved, adds "School #4 · Soph #2" to that line's Notes cell in the season results
+ * Sheet. It checks the name and the mark first, and never changes any other cell. (resultsNotes_)
+ *
  * Set up once: paste this file and DatabaseBackup.appsscript.json (as appsscript.json), then run installTriggers().
- * It can only see files it made itself, and it holds no passwords or keys.
+ * It holds no passwords or keys.
  */
 var URL_ = 'https://fghogpajdvpbrhifbedy.supabase.co/functions/v1/backup-drive';
 var FOLDER = 'UC Database Backups', KEEP_DAYS = 14, KEEP_MONTHS = 12;
@@ -22,7 +25,9 @@ function installTriggers() {
 }
 
 var CHECKER = 'https://fghogpajdvpbrhifbedy.supabase.co/functions/v1/checker?';
-function recordsEmail() { sendRecords_('mail', ''); }
+function recordsEmail() {
+  try { sendRecords_('mail', ''); } finally { resultsNotes_(); }
+}
 /** Sends a sample of whatever is waiting, even in test mode. Marks nothing as sent. */
 function sampleRecordsEmail() { sendRecords_('mail=preview', 'SAMPLE: '); }
 function sendRecords_(query, prefix) {
@@ -33,6 +38,70 @@ function sendRecords_(query, prefix) {
   MailApp.sendEmail(Session.getEffectiveUser().getEmail(), prefix + m.subject, m.text, { htmlBody: m.html, name: 'UC Track Records' });
   if (!prefix) UrlFetchApp.fetch(CHECKER + 'mailed', { method: 'post', contentType: 'application/json', headers: head, payload: JSON.stringify({ ids: m.ids }) });
   console.log(prefix + m.subject);
+}
+
+var LIST_NOTE = /^(Ties )?((School|Senior|Junior|Soph|Frosh) (Record|#\d+)|((Senior|Junior|Soph|Frosh) )?Course Record)( \(tie\))?$/;
+/** "2nd – PB · NB · 200: 23.15" + "School #4 · Soph #2" = "2nd – PB · School #4 · Soph #2 · NB · 200: 23.15" */
+function withLists_(cell, lists) {
+  var parts = String(cell || '').split(/\s+·\s+/).filter(function (p) { return p && !LIST_NOTE.test(p.trim()); }), at = 0;
+  while (at < parts.length && (/^(T-?)?\d+(st|nd|rd|th)\b/i.test(parts[at]) || /^(PB|SB)\b/.test(parts[at]))) at++;
+  if (lists) parts.splice(at, 0, lists);
+  return parts.join(' · ');
+}
+function letters_(s) { return String(s || '').toLowerCase().replace(/[^a-z]/g, ''); }
+
+/** Writes one note. Boys are columns B to D, girls G to I (either side is checked). Changes only the Notes cell. */
+function writeNote_(sheet, n) {
+  if (!n.row) return { id: n.id, ok: false, message: 'result not found' };
+  if (n.shared) return { id: n.id, ok: false, message: 'the relay has no team line' };
+  var last = sheet.getLastRow(), from = Math.max(1, n.row - 12), v = sheet.getRange(from, 1, Math.min(25, last - from + 1), 9).getDisplayValues(), hit = [];
+  v.forEach(function (r, i) {
+    [1, 6].forEach(function (c) {
+      var same = n.type === 'relay' ? !letters_(r[c]) || letters_(r[c]) === letters_(n.name) : letters_(r[c]) && letters_(r[c]) === letters_(n.name);
+      if (same && r[c + 1].trim() === String(n.mark).trim()) hit.push({ row: from + i, col: c + 3, off: Math.abs(from + i - n.row) + ((c === 1) === (n.gender === 'M') ? 0 : 0.5) });
+    });
+  });
+  hit.sort(function (a, b) { return a.off - b.off; });
+  if (!hit.length) return { id: n.id, ok: false, message: 'the name and mark are not on that line' };
+  var cell = sheet.getRange(hit[0].row, hit[0].col), before = cell.getDisplayValue(), after = withLists_(before, n.lists);
+  if (cell.getFormula()) return { id: n.id, ok: false, message: 'the Notes cell has a formula' };
+  if (after !== before) { cell.setValue(after); SpreadsheetApp.flush(); if (cell.getDisplayValue() !== after) return { id: n.id, ok: false, message: 'the note did not save' }; }
+  return { id: n.id, ok: true, lists: n.lists, before: before, after: after };
+}
+function tab_(book, gid) { return book.getSheets().filter(function (s) { return String(s.getSheetId()) === String(gid); })[0]; }
+
+function resultsNotes_() {
+  var head = { Authorization: 'Bearer ' + ScriptApp.getIdentityToken() }, r = UrlFetchApp.fetch(CHECKER + 'notes', { headers: head, muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) { console.log('Notes: no answer ' + r.getResponseCode()); return; }
+  var list = JSON.parse(r.getContentText()).notes, books = {}; if (!list.length) return;
+  var rows = list.map(function (n) {
+    try {
+      if (!n.sheet) return { id: n.id, ok: false, message: 'result not found' };
+      var s = tab_(books[n.sheet] = books[n.sheet] || SpreadsheetApp.openById(n.sheet), n.gid);
+      return s ? writeNote_(s, n) : { id: n.id, ok: false, message: 'meet tab not found' };
+    } catch (e) { return { id: n.id, ok: false, message: e.message }; }
+  });
+  UrlFetchApp.fetch(CHECKER + 'noted', { method: 'post', contentType: 'application/json', headers: head, payload: JSON.stringify({ rows: rows }) });
+  console.log('Notes: ' + rows.map(function (x) { return x.ok ? x.after : x.message; }).join(' | '));
+}
+
+/** Copies one meet tab to a new practice Sheet, takes the list notes off, puts them back, compares every cell, and bins the copy. */
+function testNotes() {
+  var src = tab_(SpreadsheetApp.openById('1rMiu8Lxe1p2f07VtMHoc0dxZPrnbRzsTOob1kCQaNbY'), 460608862), book = SpreadsheetApp.create('UC notes practice (safe to delete)');
+  try {
+    var s = src.copyTo(book), box = s.getRange(1, 1, s.getLastRow(), 9), was = box.getDisplayValues(), todo = [];
+    was.forEach(function (r, i) {
+      [1, 6].forEach(function (c) {
+        var lists = r[c + 2].split(' · ').filter(function (p) { return LIST_NOTE.test(p); }).join(' · '); if (!lists) return;
+        s.getRange(i + 1, c + 3).setValue(withLists_(r[c + 2], '')); todo.push({ id: i, row: i + 1 + (i % 3) - 1, gender: c === 1 ? 'M' : 'F', type: r[c] ? 'mark' : 'relay', name: r[c], mark: r[c + 1], lists: lists });
+      });
+    });
+    SpreadsheetApp.flush();
+    var off = 0, mid = box.getDisplayValues(), bad = 0; mid.forEach(function (r, i) { r.forEach(function (x, j) { if (x !== was[i][j]) off++; }); });
+    var ok = todo.map(function (n) { return writeNote_(s, n); }).filter(function (x) { return x.ok; }).length;
+    box.getDisplayValues().forEach(function (r, i) { r.forEach(function (x, j) { if (x !== was[i][j]) { bad++; console.log((i + 1) + ': "' + was[i][j] + '" became "' + x + '"'); } }); });
+    console.log('Notes test: ' + todo.length + ' notes taken off (' + off + ' cells), ' + ok + ' written, cells that differ from the original: ' + bad);
+  } finally { Drive.Files.update({ trashed: true }, book.getId()); }
 }
 
 function call_(query, opt) {

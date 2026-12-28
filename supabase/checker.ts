@@ -2,9 +2,10 @@
 // POST ?run      (scheduled job, private key)      finds marks that belong on a list and saves them as alerts
 // POST ?dry      (private key)                     tries one approval, reports the lists before and after, then undoes it
 // GET  ?mail     (Mike's Google Apps Script)       the email to send, if anything is new; POST ?mailed marks it sent
+// GET  ?notes    (Mike's Google Apps Script)       notes to write in the results Sheet; POST ?noted reports what was written
 // POST ?approve  (the private link in that email)  shows what is waiting, approves or turns down one mark
 import postgres from "npm:postgres@3.4.5";
-import { add, check, classOf, describe, place, seasonYear } from "../scripts/results-db/checker.js";
+import { add, check, classOf, describe, place, seasonYear, standing } from "../scripts/results-db/checker.js";
 // deno-lint-ignore no-explicit-any
 type Any = any;
 
@@ -90,7 +91,37 @@ async function decide(tx: Any, id: number, action: string, cls: string) {
   for (const e of ch.ins) await tx`insert into results.list_entries(season,gender,list_type,event_code,class_year,list_rank,mark_text,mark_value,date_text,date_start,date_end,athlete_text,meet,venue,source_tab,source_row) values (${e.season},${e.gender},${e.list},${e.code},${e.cls},${e.rank ?? null},${e.mark},${e.val},${e.date},${e.d},${e.d},${e.who},${e.meet},${e.venue},${e.tab},${Math.round(e.row)})`;
   await tx`select results.link_new_entries()`;
   await tx`insert into results.list_changes(alert_id, removed, added, reranked) values (${id}, ${tx.json(ch.drop)}, ${tx.json(ch.ins)}, ${tx.json(ch.rerank)})`;
+  await note(tx, id, c, ch.next);
   await tx`update results.record_alerts set status = 'approved', decided_at = now(), mark = ${tx.json({ ...c, hits })}, result = ${"Added: " + describe(hits, c)} where id = ${id}`;
+}
+
+/** Queues the note for this mark, and corrects notes already queued or written for teammates at the same meet. */
+async function note(tx: Any, id: number, c: Any, entries: Any[]) {
+  const put = (i: number, lists: string) => tx`insert into results.sheet_notes(alert_id, lists) values (${i}, ${lists}) on conflict (alert_id) do update set lists = excluded.lists, status = 'waiting', tries = 0, updated_at = now() where results.sheet_notes.lists <> excluded.lists`;
+  if (c.type !== "team") await put(id, describe(standing(c, entries), c));
+  const rest = await tx`select a.id, a.mark from results.sheet_notes n join results.record_alerts a on a.id = n.alert_id where a.id <> ${id} and a.season = ${c.season} and a.gender = ${c.gender} and a.mark->>'code' = ${c.code} and a.mark->>'d' = ${c.d}`;
+  for (const r of rest) await put(Number(r.id), describe(standing(r.mark, entries), r.mark));
+}
+
+/** Where each waiting note goes. The script checks the name and mark again in the Sheet before it writes. */
+const places = (q: Any) => q`select a.id::int id, n.lists, s.sheet_id sheet, m.tab_gid::bigint::text gid, m.tab_name tab, r.source_row "row", r.gender, a.mark->>'type' "type", coalesce(r.athlete_name, '') "name", r.mark_text mark,
+    exists(select 1 from results.results x where x.meet_id = r.meet_id and x.gender = r.gender and x.source_row = r.source_row and x.kind = 'relay_leg' and r.kind = 'relay_team') shared
+  from results.sheet_notes n join results.record_alerts a on a.id = n.alert_id
+  left join lateral (select r.* from results.results r join results.meets m on m.id = r.meet_id join results.season_sheets s on s.id = m.season_sheet_id
+    where s.active and s.season = a.season and r.gender = a.gender and r.event_text = a.mark->>'event' and m.name = a.mark->>'meet' and coalesce(r.result_date, m.meet_date)::text = a.mark->>'d' and r.mark_value = (a.mark->>'val')::numeric
+      and case when a.mark->>'type' = 'relay' then r.kind = 'relay_team' else r.kind <> 'relay_team' and (r.athlete_id = (a.mark->>'aid')::bigint or r.athlete_name = a.mark->>'who') end
+    order by r.source_row limit 1) r on true
+  left join results.meets m on m.id = r.meet_id left join results.season_sheets s on s.id = m.season_sheet_id
+  where n.status = 'waiting' order by a.id limit 100`;
+
+async function noted(rows: Any[]) {
+  for (const r of rows) {
+    if (r.ok) await sql`update results.sheet_notes set status = case when lists = ${String(r.lists)} then 'done' else 'waiting' end, cell_before = ${String(r.before ?? "")}, cell_after = ${String(r.after ?? "")}, message = null, updated_at = now() where alert_id = ${Number(r.id)}`;
+    else { // tries for about four hours, then says so on the approval page
+      const [x] = await sql`update results.sheet_notes set tries = tries + 1, message = ${String(r.message ?? "").slice(0, 200)}, status = case when tries >= 24 then 'failed' else status end, updated_at = now() where alert_id = ${Number(r.id)} and status = 'waiting' returning status`;
+      if (x?.status === "failed") await sql`update results.record_alerts set result = result || ' (the note could not be added to the results Sheet)' where id = ${Number(r.id)}`;
+    }
+  }
 }
 
 async function dry(c: Any) {
@@ -102,7 +133,7 @@ async function dry(c: Any) {
       const [a] = await tx`insert into results.record_alerts(key, season, gender, kind, mark, lists) values ('dry', ${c.season}, ${c.gender}, 'add', ${tx.json(c)}, '') returning id`;
       await decide(tx, a.id, "approve", c.say ?? "");
       const [s] = await tx`select status, result from results.record_alerts where id = ${a.id}`;
-      r = { ...s, before, after: await look(tx) };
+      r = { ...s, notes: await places(tx), before, after: await look(tx) };
       throw new Error("undo");
     });
   } catch (e) { if ((e as Error).message !== "undo") r = { error: (e as Error).message }; }
@@ -123,6 +154,12 @@ export async function handler(req: Request) {
       if (q.has("mail")) return out(await mail(q.get("mail") === "preview"));
       const ids = ((await req.json()).ids ?? []).map(Number).filter(Number.isInteger);
       await sql`update results.record_alerts set emailed_at = now() where id = any(${ids}::bigint[])`;
+      return out({ ok: true });
+    }
+    if (q.has("notes") || q.has("noted")) {
+      if (!(await owner(req))) return out({ error: "Not allowed" }, 401);
+      if (q.has("notes")) return out({ notes: await places(sql) });
+      await noted(((await req.json()).rows ?? []).slice(0, 100));
       return out({ ok: true });
     }
     if (q.has("approve") && req.method === "POST") {

@@ -148,6 +148,21 @@ export function describe(hits, c) {
   return o.join(" · ");
 }
 
+/** The lists a mark is on right now, for the note in the results Sheet. A teammate's faster mark at the same meet moves it down. */
+export function standing(c, entries) {
+  const hits = [];
+  for (const [list, cls] of listsFor(c)) {
+    if (cls === null && list === "class_top10") continue;
+    const rows = listRows(entries, c, list, cls), who = c.who.replace(/ \/ /g, ", ").toLowerCase();
+    const e = rows.find((x) => same(x.val, c.val) && (c.type === "mark" ? owns(x, c) : [c.who.toLowerCase(), who].includes(String(x.who).toLowerCase()) || near(x.d, c.d)));
+    if (!e || hits.some((h) => h.list === list && (h.cls || null) === (cls || null))) continue;
+    const others = rows.filter((x) => x !== e && same(x.val, c.val));
+    if (list === "school_record") hits.push({ list, cls, rank: 1, record: true, tie: others.length > 0 || c.type === "mark" && / \/ /.test(e.who) });
+    else hits.push({ list, cls, rank: 1 + rows.filter((x) => better(x.val, c.val, c.field)).length, tie: others.length > 0 });
+  }
+  return hits;
+}
+
 export const keyOf = (c) => [c.season, c.gender, c.code, c.type, String(c.aid ?? c.who).toLowerCase(), c.val, c.d].join("|");
 
 /** Everything new, best marks first so teammates count in each other's ranks. asked(key): "pending", "done" or nothing. */
