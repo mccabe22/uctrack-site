@@ -36,6 +36,8 @@ export function handMeets(results) {
   return new Set([...n].filter(([, c]) => c[0] >= 4 && c[1] / c[0] >= 0.6).map(([k]) => k));
 }
 
+const saysHurdles = (ev) => /51\.5/.test(ev || "") || /(?<![.\d])[45]\s*-?\s*hurdles?\b/i.test(ev || "");
+
 /** Things worth checking: one per athlete mark, relay, or team average. */
 export function candidates(results, grads) {
   const hand = handMeets(results), out = [], blocks = new Map(), auto = new Set(results.filter((r) => /\.\d\d/.test(r.mark || "") && /^(run|relay_run)$/.test(r.evKind)).map((r) => r.meetId));
@@ -58,7 +60,10 @@ export function candidates(results, grads) {
       const field = isField(r.code || "", r.evKind); if (!r.code) continue;
       const want = field ? (/3$/.test(r.code) ? 3 : 2) : r.code === "3x400H" ? 3 : 4, notes = [];
       if (legs.length !== want || legs.some((l) => !l.name)) notes.push(`${legs.length} of ${want} names are in the results. Check who ran.`);
-      out.push({ type: "relay", season: r.season, gender: r.gender, code: r.code, aid: null, aids: legs.map((l) => l.aid), who: legs.map((l) => l.name || "?").join(" / "), cls: null, val: r.val, mark: markText(r, r.code), date: usDate(r.date), d: r.date, meet: r.meet, venue: r.venue || "", field, hand: handTimed(r, hand), event: r.event, notes: r.notes || "", warn: r.added ? [...notes, "There is no team total in the results, so I added the athletes' marks."] : notes, added: r.added || undefined });
+      const c = { type: "relay", season: r.season, gender: r.gender, code: r.code, aid: null, aids: legs.map((l) => l.aid), who: legs.map((l) => l.name || "?").join(" / "), cls: null, val: r.val, mark: markText(r, r.code), date: usDate(r.date), d: r.date, meet: r.meet, venue: r.venue || "", field, hand: handTimed(r, hand), event: r.event, notes: r.notes || "", warn: r.added ? [...notes, "There is no team total in the results, so I added the athletes' marks."] : notes, added: r.added || undefined };
+      // winter shuttle hurdles have a 4-hurdle list and a 5-hurdle list: when the heading doesn't say which, ask about both
+      if (r.season === "indoor" && /^SHR[45]$/.test(r.code) && !saysHurdles(r.event)) for (const n of [4, 5]) out.push({ ...c, code: "SHR" + n, warn: [...c.warn, `The heading doesn't say 4 or 5 hurdles. Say yes only if this was the ${n}-hurdle race.`] });
+      else out.push(c);
     }
     // cross country varsity team average: the first five
     const x = rows.filter((r) => r.season === "xc" && r.kind === "individual" && r.val != null && !r.status && r.code);

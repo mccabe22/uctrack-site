@@ -25,12 +25,15 @@ export async function recordTabHtml(slug, tab) {
   const p = (async () => {
     const saved = fallbackFiles[`../data/records-fallback/${slug}__${tab}.html`] || '';
     if (SNAPSHOT_TABS.has(key)) return saved;
-    // From the results database; the records Sheet, then the last good copy, are the backups.
-    try {
-      const r = await fetch(`https://fghogpajdvpbrhifbedy.supabase.co/functions/v1/records?page=${slug}&tab=${tab}`, { signal: AbortSignal.timeout(15000) });
-      const j = r.ok ? await r.json() : null;
-      if (j?.html?.length > 200) return j.html;
-    } catch { /* use the Sheet */ }
+    // From the results database, which is the official copy. The records Sheets stopped being updated on Dec 29, 2026: last resort only.
+    for (let i = 0; i < 3; i++) {
+      try {
+        const r = await fetch(`https://fghogpajdvpbrhifbedy.supabase.co/functions/v1/records?page=${slug}&tab=${tab}`, { signal: AbortSignal.timeout(15000) });
+        const j = r.ok ? await r.json() : null;
+        if (j?.html?.length > 200) return j.html;
+      } catch { /* try again */ }
+      await new Promise((ok) => setTimeout(ok, 1500 * (i + 1)));
+    }
     if (/^spring-.*relay-history$/.test(key)) { warn(`record book ${key}: the database did not answer; using saved copy`); return saved; } // kept in the database, not the Sheet
     warn(`record book ${key}: the database did not answer; reading the Google Sheet`);
     const html = await renderRecordTab(slug, tab);
