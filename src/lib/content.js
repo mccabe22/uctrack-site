@@ -91,7 +91,12 @@ export async function renderPageHtml(page) {
     const saved = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
     fill('winter-2026-27', `${MEET_STYLE}${SYMBOL_KEY}<div data-live-season="/archive/winter-2026-27.html">${saved}</div>`);
   }
-  await season('spring-current', { ...seasons.spring, saved: seasons.spring.useSaved ? springSaved : undefined }, 'spring season');
+  // Spring 2027 lives in the results database too (no Google Sheet): same setup as winter.
+  if (html.includes('<!--LIVE:spring-current-->')) {
+    const file = 'public/archive/spring-2027.html';
+    const saved = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+    fill('spring-current', `${MEET_STYLE}${SYMBOL_KEY}<div data-live-season="/archive/spring-2027.html">${saved}</div>`);
+  }
   if (html.includes('<!--LIVE:records-->')) {
     const slug = page.path.replace(/\//g, '');
     const first = Object.keys(RECORD_BOOKS[slug].tabs)[0];

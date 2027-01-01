@@ -6,7 +6,7 @@ const API = 'https://fghogpajdvpbrhifbedy.supabase.co/functions/v1/season?s=';
 const KIND = { xc: 'xc-', spring: 'outdoor-', winter: 'indoor-' };
 const rows = (h) => (h.match(/<td data-label="Athlete">/g) || []).length;
 // Seasons that live in the database while they happen: their saved copy is made even if none exists yet.
-const CURRENT = ['winter-2026-27.html'];
+const CURRENT = ['winter-2026-27.html', 'spring-2027.html'];
 const files = [...new Set([...fs.readdirSync(DIR).filter((f) => /^(xc|spring|winter)-.*\.html$/.test(f)), ...CURRENT])];
 let saved = 0, kept = 0;
 async function one(f) {
