@@ -42,10 +42,13 @@ function event(e, xc) {
   return h + "</section>";
 }
 
+// "2027-04-09" -> "Friday, April 9"
+const dayName = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
+
 // A database-first meet: its events arrive in order, each with its results (or, before results, its entries).
 function dbEvents(meet) {
   return meet.events.map((ev) => {
-    const e = { g: ev.g, name: ev.name, time: ev.time, relay: ev.relay, rows: [], teams: [], em: "" };
+    const e = { g: ev.g, name: ev.name, time: ev.time, relay: ev.relay, date: ev.date || "", rows: [], teams: [], em: "" };
     for (const r of ev.rows) {
       if (r.kind === "relay_team") e.teams.push([mark(r), cells({ ...r, mark: "" }, false).t]);
       else if (r.kind === "team") e.em = [e.em, tidy(r.notes)].filter(Boolean).join(" \u00b7 ");
@@ -61,7 +64,13 @@ function bySide(out, xc, pdf = () => "") {
 
 // One meet: results rows grouped by event, plus the page-only details kept with the meet.
 function sides(meet, xc) {
-  if (meet.events) return bySide(dbEvents(meet), xc);
+  if (meet.events) {
+    const evs = dbEvents(meet), dates = [...new Set(evs.map((e) => e.date))].sort();
+    if (dates.length < 2) return bySide(evs, xc);
+    // multi-day meet: one block per competition day (events without a date first)
+    return dates.map((d) => { const b = bySide(evs.filter((e) => e.date === d), xc);
+      return `<div class="uc-meet-day" style="grid-column:1/-1">${d ? `<h5 class="uc-meet-day-title" style="margin:6px 0 10px">${esc(dayName(d))}</h5>` : ""}<div class="uc-xc-native-team-grid${b.length === 1 ? " uc-spring-native-team-grid--single" : ""}">${b.join("")}</div></div>`; });
+  }
   const x = meet.extra || {}, own = String(meet.gid), groups = new Map();
   for (const r of [...meet.results].sort((a, b) => a.gid - b.gid || a.row - b.row || (a.leg ?? 99) - (b.leg ?? 99) || a.id - b.id)) {
     const k = (String(r.gid) === own ? "" : r.gid + ":") + r.gender + r.block;
