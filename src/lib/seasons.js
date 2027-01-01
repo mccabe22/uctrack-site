@@ -429,6 +429,13 @@ function hasMarks(m) {
 }
 
 /** Look of the meet cards for every season on a schedule page (also the saved and database ones). */
+// Compact symbol key for track seasons (symbols used in the Notes column).
+export const SYMBOL_KEY = '<style>.uc-symbol-key{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px;align-items:baseline;margin:0 0 .5rem;padding:7px 10px;border:1px solid #e1e7ef;border-radius:10px;background:#fff;font-size:.64rem;line-height:1.2;color:#5b6676}'
+      + '.uc-symbol-key>span{color:#8a96a8;font-size:.56rem;font-weight:900;letter-spacing:.07em;text-transform:uppercase}'
+      + '.uc-symbol-key>div{display:flex;flex-wrap:wrap;gap:4px 12px}.uc-symbol-key i{font-style:normal;white-space:nowrap}.uc-symbol-key b{color:#1f2a37;font-weight:900;margin-right:3px}.uc-qual{color:#0756d8!important;font-weight:800;white-space:nowrap}</style>'
+      + '<div class="uc-symbol-key"><span>Qualifiers</span><div><i><b class="uc-qual">NB</b>New Balance Indoor</i><i><b class="uc-qual">NB Prov.</b>Provisional</i><i><b class="uc-qual">NB Frosh</b>Freshman</i><i><b class="uc-qual">AR</b>Arcadia</i></div>'
+      + '<span>Rankings</span><div><i><b>School #</b>All-Time Top 10</i><i><b>Sr/Jr/Soph/Frosh #</b>Class Top 10</i></div></div>';
+
 export const MEET_STYLE = '<style>.uc-xc-native-status--entries{background:#fff3df;color:#9a5600}'
     + '.uc-spring-native-event--relay .uc-xc-native-event-head>span.uc-event-time{display:inline;padding:0;border-radius:0;background:none;color:#c8d5e6;font-size:.67rem;font-weight:inherit;letter-spacing:normal;text-transform:none}'
     // Phone cards: labels in a fixed left column, values left-aligned beside them (all results tables).
@@ -517,13 +524,7 @@ export async function renderSeasonByTabs(cfg) {
   const xc = cfg.kind === 'xc';
   let h = MEET_STYLE;
   // Compact symbol key for track seasons (symbols used in the meet-tab Notes column).
-  if (!xc) {
-    h += '<style>.uc-symbol-key{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px;align-items:baseline;margin:0 0 .5rem;padding:7px 10px;border:1px solid #e1e7ef;border-radius:10px;background:#fff;font-size:.64rem;line-height:1.2;color:#5b6676}'
-      + '.uc-symbol-key>span{color:#8a96a8;font-size:.56rem;font-weight:900;letter-spacing:.07em;text-transform:uppercase}'
-      + '.uc-symbol-key>div{display:flex;flex-wrap:wrap;gap:4px 12px}.uc-symbol-key i{font-style:normal;white-space:nowrap}.uc-symbol-key b{color:#1f2a37;font-weight:900;margin-right:3px}.uc-qual{color:#0756d8!important;font-weight:800;white-space:nowrap}</style>'
-      + '<div class="uc-symbol-key"><span>Qualifiers</span><div><i><b class="uc-qual">NB</b>New Balance Indoor</i><i><b class="uc-qual">NB Prov.</b>Provisional</i><i><b class="uc-qual">NB Frosh</b>Freshman</i><i><b class="uc-qual">AR</b>Arcadia</i></div>'
-      + '<span>Rankings</span><div><i><b>School #</b>All-Time Top 10</i><i><b>Sr/Jr/Soph/Frosh #</b>Class Top 10</i></div></div>';
-  }
+  if (!xc) h += SYMBOL_KEY;
   h += `<div class="uc-xc-native-list${xc ? '' : ' uc-spring-native-list'}">`;
   for (const e of entries) {
     const r = e.result;

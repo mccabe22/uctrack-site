@@ -5,11 +5,13 @@ const DIR = new URL('../public/archive/', import.meta.url);
 const API = 'https://fghogpajdvpbrhifbedy.supabase.co/functions/v1/season?s=';
 const KIND = { xc: 'xc-', spring: 'outdoor-', winter: 'indoor-' };
 const rows = (h) => (h.match(/<td data-label="Athlete">/g) || []).length;
-const files = fs.readdirSync(DIR).filter((f) => /^(xc|spring|winter)-.*\.html$/.test(f));
+// Seasons that live in the database while they happen: their saved copy is made even if none exists yet.
+const CURRENT = ['winter-2026-27.html'];
+const files = [...new Set([...fs.readdirSync(DIR).filter((f) => /^(xc|spring|winter)-.*\.html$/.test(f)), ...CURRENT])];
 let saved = 0, kept = 0;
 async function one(f) {
   const m = f.match(/^(xc|spring|winter)(?:-legacy)?-(\d{4}(?:-\d{2})?)\.html$/); if (!m) return;
-  const old = fs.readFileSync(new URL(f, DIR), 'utf8');
+  const old = fs.existsSync(new URL(f, DIR)) ? fs.readFileSync(new URL(f, DIR), 'utf8') : '';
   try {
     const r = await fetch(API + KIND[m[1]] + m[2], { signal: AbortSignal.timeout(15000) });
     const html = r.ok ? await r.text() : '';

@@ -1,4 +1,4 @@
-// Turns one past season, as stored in the database, into the schedule + results list shown on the site.
+// Turns one season, as stored in the database, into the schedule + results list shown on the site (past seasons, and the current one when it lives in the database).
 // Used by the database's "season" function (live pages) and by scripts/save-seasons.mjs (saved copies).
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 const ord = (n) => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
@@ -42,8 +42,26 @@ function event(e, xc) {
   return h + "</section>";
 }
 
+// A database-first meet: its events arrive in order, each with its results (or, before results, its entries).
+function dbEvents(meet) {
+  return meet.events.map((ev) => {
+    const e = { g: ev.g, name: ev.name, time: ev.time, relay: ev.relay, rows: [], teams: [], em: "" };
+    for (const r of ev.rows) {
+      if (r.kind === "relay_team") e.teams.push([mark(r), cells({ ...r, mark: "" }, false).t]);
+      else if (r.kind === "team") e.em = [e.em, tidy(r.notes)].filter(Boolean).join(" \u00b7 ");
+      else e.rows.push(r);
+    }
+    return e;
+  }).filter((e) => e.rows.length || e.teams.length);
+}
+
+function bySide(out, xc, pdf = () => "") {
+  return ["M", "F"].map((g) => { const b = out.filter((e) => e.g === g).map((e) => event(e, xc)).join("") + pdf(g); return b && `<div class="uc-xc-native-team"><h5>${g === "M" ? "BOYS" : "GIRLS"}</h5>${b}</div>`; }).filter(Boolean);
+}
+
 // One meet: results rows grouped by event, plus the page-only details kept with the meet.
 function sides(meet, xc) {
+  if (meet.events) return bySide(dbEvents(meet), xc);
   const x = meet.extra || {}, own = String(meet.gid), groups = new Map();
   for (const r of [...meet.results].sort((a, b) => a.gid - b.gid || a.row - b.row || (a.leg ?? 99) - (b.leg ?? 99) || a.id - b.id)) {
     const k = (String(r.gid) === own ? "" : r.gid + ":") + r.gender + r.block;
@@ -68,17 +86,27 @@ function sides(meet, xc) {
     out.splice(i < 0 ? out.length : i, 0, e);
   }
   const pdf = (g) => ((x.pdf || {})[g] || []).filter((u) => /^\//.test(u)).map((u) => `<a class="uc-xc-native-source-link" href="${esc(u)}" target="_blank" rel="noopener">Original PDF</a>`).join("");
-  return ["M", "F"].map((g) => { const b = out.filter((e) => e.g === g).map((e) => event(e, xc)).join("") + pdf(g); return b && `<div class="uc-xc-native-team"><h5>${g === "M" ? "BOYS" : "GIRLS"}</h5>${b}</div>`; }).filter(Boolean);
+  return bySide(out, xc, pdf);
 }
 
-export function renderSeason({ season, meets }) {
+// results = at least one mark or status; entries = names only; idle = nothing yet
+function state(m) {
+  if (!m.events) return null;
+  const rows = m.events.flatMap((e) => e.rows);
+  return rows.some((r) => !r.entry && (r.mark || r.status)) ? "results" : rows.length ? "entries" : "idle";
+}
+
+export function renderSeason({ season, meets, current }) {
   const xc = season === "xc";
   let h = `<div class="uc-xc-native-list${xc ? "" : " uc-spring-native-list"}">`;
   for (const m of meets) {
-    const s = sides(m, xc), names = !m.results.length && !JSON.stringify(m.extra?.tev || []).match(/"\d/); // names only, no marks
-    h += `<article class="uc-xc-native-meet"><div class="uc-xc-native-meet-main"><div class="uc-xc-native-date">${esc(m.date)}</div><div><h5>${esc(m.name)}</h5><div class="uc-xc-native-meta">${m.meta.map((x) => `<span>${esc(x)}</span>`).join("")}</div></div></div>`;
+    const s = sides(m, xc), st = state(m);
+    const names = st ? st === "entries" : !m.results.length && !JSON.stringify(m.extra?.tev || []).match(/"\d/); // names only, no marks
+    const badge = !current ? "" : st === "results" || (!st && s.length && !names) ? '<span class="uc-xc-native-status uc-xc-native-status--results">Results Posted</span>'
+      : s.length ? '<span class="uc-xc-native-status uc-xc-native-status--entries">Entries Posted</span>' : '<span class="uc-xc-native-status">Upcoming</span>';
+    h += `<article class="uc-xc-native-meet"><div class="uc-xc-native-meet-main"><div class="uc-xc-native-date">${esc(m.date)}</div><div><h5>${esc(m.name)}</h5><div class="uc-xc-native-meta">${m.meta.filter((x) => !/^(n\/a|tbd)$/i.test(String(x).trim())).map((x) => `<span>${esc(x)}</span>`).join("")}</div></div>${badge}</div>`;
     if (s.length) h += `<details class="uc-xc-native-toggle${xc ? "" : " uc-spring-native-toggle"}${names ? " uc-xc-native-toggle--entries" : ""}"><summary>${names ? "View Entries" : "View Meet Results"}</summary><div class="uc-xc-native-results-panel${xc ? "" : " uc-spring-native-results-panel"}"><div class="uc-xc-native-results-intro"><div></div>${m.note ? `<b>${esc(m.note)}</b>` : ""}</div><div class="uc-xc-native-team-grid${s.length === 1 ? " uc-spring-native-team-grid--single" : ""}">${s.join("")}</div></div></details>`;
-    else h += '<div class="uc-meet-bar">No Results</div>';
+    else h += `<div class="uc-meet-bar">${current ? "Upcoming" : "No Results"}</div>`;
     h += "</article>";
   }
   return h + "</div>";

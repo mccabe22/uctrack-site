@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import seasons from '../data/seasons.json';
 import { getPosts } from './news.js';
-import { renderSeasonByTabs, MEET_STYLE } from './seasons.js';
+import { renderSeasonByTabs, MEET_STYLE, SYMBOL_KEY } from './seasons.js';
 import springSaved from '../data/spring-2026-saved.json';
 import { RECORD_BOOKS, renderRecordTab } from './records.js';
 import { esc } from './util.js';
@@ -84,7 +84,13 @@ export async function renderPageHtml(page) {
     const saved = fs.readFileSync('public/archive/xc-2026.html', 'utf8');
     fill('xc-2026', `${MEET_STYLE}<div data-live-season="/archive/xc-2026.html">${saved}</div>`);
   }
-  await season('winter-2026-27', { ...seasons.winter, current: true }, 'winter season');
+  // Winter 2026-27 lives in the results database (schedule from TeamHub, lineups and results from TeamHub and Claude).
+  // The saved copy is refreshed from the database before each build; static-archive.js swaps in the live answer on page load.
+  if (html.includes('<!--LIVE:winter-2026-27-->')) {
+    const file = 'public/archive/winter-2026-27.html';
+    const saved = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+    fill('winter-2026-27', `${MEET_STYLE}${SYMBOL_KEY}<div data-live-season="/archive/winter-2026-27.html">${saved}</div>`);
+  }
   await season('spring-current', { ...seasons.spring, saved: seasons.spring.useSaved ? springSaved : undefined }, 'spring season');
   if (html.includes('<!--LIVE:records-->')) {
     const slug = page.path.replace(/\//g, '');
